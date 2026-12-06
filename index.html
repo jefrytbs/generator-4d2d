@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#0b1020" />
+<meta name="theme-color" content="#090d16" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Rumus 4D/2D" />
@@ -12,155 +12,171 @@
 <title>Generator Pola Dasar & Rumus Inti Murni Pro (4D & 2D)</title>
 <style>
   :root {
-    --bg: #0b1020;
-    --card: #121931;
-    --card2: #17203d;
-    --border: #243154;
-    --text: #f1f5f9;
+    --bg: #090d16;
+    --card: #111827;
+    --card2: #172033;
+    --card3: #0d1322;
+    --border: #23304a;
+    --border-soft: #1b253b;
+    --text: #f3f6fc;
     --muted: #94a3b8;
+    --dim: #64748b;
     --green: #10b981;
-    --green-bg: rgba(16, 185, 129, 0.14);
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --green-border: rgba(16, 185, 129, 0.42);
     --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.15);
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --red-border: rgba(239, 68, 68, 0.45);
     --amber: #f59e0b;
-    --amber-bg: rgba(245, 158, 11, 0.15);
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(245, 158, 11, 0.45);
     --blue: #3b82f6;
-    --blue-bg: rgba(59, 130, 246, 0.15);
-    --cyan: #06b6d4;
-    --purple: #8b5cf6;
-    --radius: 14px;
+    --blue-soft: rgba(59, 130, 246, 0.15);
+    --blue-border: rgba(59, 130, 246, 0.45);
+    --radius: 16px;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    font-size: 14px; line-height: 1.45;
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
-  body { padding: 12px 12px 120px 12px; }
-  .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  body { padding: 14px 12px 110px 12px; }
+  .wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-  /* Toast at top */
+  /* Toast */
   #toast {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-16px);
-    background: #10b981; color: #052e16; font-weight: 700; font-size: 13px;
-    padding: 10px 18px; border-radius: 999px; z-index: 9999;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--green); color: #052e16; font-weight: 800; font-size: 13px;
+    padding: 10px 20px; border-radius: 999px; z-index: 9999;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
     opacity: 0; pointer-events: none; transition: all 0.22s ease;
     max-width: 92vw; text-align: center;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #toast.warn { background: #f59e0b; color: #1c1917; }
-  #toast.err { background: #ef4444; color: #fff; }
+  #toast.warn { background: var(--amber); color: #1c1917; }
+  #toast.err { background: var(--red); color: #fff; }
 
   /* Cards */
   .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   }
   .card-sub {
-    background: var(--card2); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px;
+    background: var(--card2);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 13px;
   }
   .hdr {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    flex-wrap: wrap; margin-bottom: 10px;
+    flex-wrap: wrap; margin-bottom: 12px;
   }
-  .title { font-size: 16px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 7px; }
+  .title { font-size: 15.5px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; letter-spacing: -0.1px; }
   .sub { font-size: 12px; color: var(--muted); margin: 3px 0 0 0; }
 
   /* Header Bar */
   .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    background: linear-gradient(135deg, #131c36, #0f172a);
-    border: 1px solid var(--border); border-radius: var(--radius); padding: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: linear-gradient(135deg, #131e36 0%, #0e1628 100%);
+    border: 1px solid #28385a; border-radius: var(--radius); padding: 15px 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
   }
-  .brand h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: 0.2px; }
-  .brand span { font-size: 11px; color: var(--green); font-weight: 700; display: inline-block; margin-top: 2px; }
+  .brand h1 { margin: 0; font-size: 16.5px; font-weight: 900; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ver-pill {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--green-soft); color: #6ee7b7; border: 1px solid var(--green-border);
+    letter-spacing: 0.4px;
+  }
+  .brand .tagline { font-size: 11.5px; color: var(--muted); display: block; margin-top: 3px; }
 
   /* Buttons */
   button {
-    font-family: inherit; cursor: pointer; border: 1px solid var(--border);
-    background: var(--card2); color: var(--text); border-radius: 10px;
-    padding: 9px 12px; font-size: 13px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card2); color: var(--text);
+    border-radius: 10px; padding: 9px 13px; min-height: 36px;
+    font-size: 13px; font-weight: 600;
     transition: background 0.15s, border-color 0.15s, transform 0.08s;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     touch-action: manipulation; user-select: none;
   }
   button:active { transform: scale(0.97); }
-  .btn-green { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 800; }
+  .btn-green { background: var(--green); color: #042f2e; border-color: var(--green); font-weight: 800; }
   .btn-amber { background: var(--amber); color: #1c1917; border-color: var(--amber); font-weight: 800; }
-  .btn-red { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-  .btn-blue { background: var(--blue-bg); color: #93c5fd; border-color: rgba(59,130,246,0.45); }
+  .btn-red { background: var(--red-soft); color: #fca5a5; border-color: var(--red-border); }
+  .btn-blue { background: var(--blue-soft); color: #93c5fd; border-color: var(--blue-border); }
   .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-  .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
-  .btn-full { width: 100%; }
+  .btn-sm { padding: 7px 12px; min-height: 34px; font-size: 12.5px; border-radius: 9px; }
+  .btn-xs { padding: 5px 9px; min-height: 29px; font-size: 11.5px; border-radius: 8px; }
 
   /* Inputs */
   input[type="text"], input[type="password"], textarea, select {
-    width: 100%; background: #0c1224; color: var(--text);
+    width: 100%; background: var(--card3); color: var(--text);
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px 12px; font-size: 13px; font-family: inherit; outline: none;
+    padding: 10px 12px; font-size: 13.5px; font-family: inherit; outline: none;
+    transition: border-color 0.15s;
   }
   input:focus, textarea:focus, select:focus { border-color: var(--green); }
-  textarea { resize: vertical; min-height: 76px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea { resize: vertical; min-height: 76px; font-family: var(--mono); font-size: 13px; }
 
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .grid10 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
-  @media (max-width: 520px) {
+  @media (max-width: 540px) {
     .grid10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* Dropzone */
   .dropzone {
-    border: 2px dashed #334572; border-radius: 12px; padding: 14px;
-    text-align: center; background: rgba(15,23,42,0.6); transition: border-color 0.2s;
+    border: 1.5px dashed #33456b; border-radius: 12px; padding: 14px;
+    text-align: center; background: rgba(13, 19, 34, 0.7); transition: all 0.2s;
   }
-  .dropzone.drag { border-color: var(--green); background: rgba(16,185,129,0.08); }
-  .scan-status { font-size: 12px; color: var(--amber); margin-top: 8px; display: none; }
+  .dropzone.drag { border-color: var(--green); background: var(--green-soft); }
+  .scan-status { font-size: 12px; color: #fcd34d; margin-top: 8px; display: none; font-weight: 600; }
 
   /* Result Chips */
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px;
-    background: #0e162c; border: 1px solid var(--border); border-radius: 9px;
-    padding: 5px 8px; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700;
+    background: var(--card3); border: 1px solid var(--border); border-radius: 9px;
+    padding: 5px 8px; font-family: var(--mono); font-size: 13px; font-weight: 700;
   }
-  .chip.latest { border-color: var(--green); background: rgba(16,185,129,0.12); color: #6ee7b7; }
-  .chip .idx { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .chip.latest { border-color: var(--green-border); background: var(--green-soft); color: #6ee7b7; }
+  .chip .idx { font-size: 10px; color: var(--muted); font-weight: 600; font-family: inherit; }
   .chip button {
-    padding: 2px 6px; font-size: 11px; border-radius: 6px;
+    padding: 2px 6px; min-height: 22px; font-size: 11px; border-radius: 6px;
     background: rgba(239,68,68,0.18); color: #fca5a5; border: none;
   }
 
   /* Pola Dasar Table */
   .tbl-wrap {
-    overflow-x: auto; border: 1px solid var(--border); border-radius: 10px;
-    background: #0b1020; -webkit-overflow-scrolling: touch;
+    overflow-x: auto; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card3); -webkit-overflow-scrolling: touch;
   }
   table.pola-tbl {
     width: 100%; border-collapse: collapse; font-size: 11px; text-align: center;
     white-space: nowrap;
   }
-  table.pola-tbl th, table.pola-tbl td {
-    border: 1px solid #1e293b; padding: 5px 6px;
-  }
-  table.pola-tbl th {
-    background: #16203a; color: #cbd5e1; font-weight: 700; font-size: 10px;
-  }
+  table.pola-tbl th, table.pola-tbl td { border: 1px solid #1e293b; padding: 6px 6px; }
+  table.pola-tbl th { background: #151f36; color: #cbd5e1; font-weight: 700; font-size: 10px; }
   table.pola-tbl .sticky-col {
-    position: sticky; left: 0; z-index: 2; background: #131c36;
-    font-family: ui-monospace, monospace; font-weight: 800; font-size: 12px;
-    border-right: 2px solid #334155;
+    position: sticky; left: 0; z-index: 2; background: #111a2e;
+    font-family: var(--mono); font-weight: 800; font-size: 12.5px;
+    border-right: 2px solid #2b3b5c; padding: 6px 9px;
   }
-  table.pola-tbl th.sticky-col { z-index: 3; background: #1a2542; }
+  table.pola-tbl th.sticky-col { z-index: 3; background: #18233d; }
 
-  /* Exact Reference Colors */
+  /* Reference Colors */
   .c-BS { background: #dc2626; color: #fff; font-weight: 800; }
   .c-KC { background: #10b981; color: #052e16; font-weight: 800; }
   .c-GJ { background: #f59e0b; color: #1c1917; font-weight: 800; }
@@ -173,26 +189,25 @@
   .c-HM { background: #dc2626; color: #fff; font-weight: 800; }
   .c-SL { background: #10b981; color: #052e16; font-weight: 800; }
 
-  .pill-badge {
-    display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 800;
-  }
+  .pill-badge { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; }
 
   /* Mode Switcher */
   .mode-btn {
     flex-direction: column; align-items: flex-start; text-align: left;
-    padding: 13px; border-radius: 14px; background: var(--card); border: 2px solid var(--border);
+    padding: 14px; border-radius: 14px; background: var(--card); border: 2px solid var(--border);
   }
   .mode-btn.active-4d { border-color: var(--green); background: linear-gradient(180deg, rgba(16,185,129,0.14), rgba(16,185,129,0.03)); }
   .mode-btn.active-2d { border-color: var(--amber); background: linear-gradient(180deg, rgba(245,158,11,0.14), rgba(245,158,11,0.03)); }
   .mode-count {
-    font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin: 5px 0;
+    font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin: 6px 0;
+    font-family: var(--mono);
   }
-  .mode-count.g { background: var(--green-bg); color: #6ee7b7; }
-  .mode-count.a { background: var(--amber-bg); color: #fcd34d; }
+  .mode-count.g { background: var(--green-soft); color: #6ee7b7; border: 1px solid var(--green-border); }
+  .mode-count.a { background: var(--amber-soft); color: #fcd34d; border: 1px solid var(--amber-border); }
 
-  /* Toggle Switch Button (pure button, no hidden checkbox!) */
+  /* Switch Button */
   .switch-btn {
-    width: 56px; height: 30px; border-radius: 999px; padding: 3px;
+    width: 54px; height: 30px; min-height: 30px; border-radius: 999px; padding: 3px;
     background: #334155; border: 1px solid #475569; justify-content: flex-start; flex-shrink: 0;
   }
   .switch-btn .knob {
@@ -201,39 +216,40 @@
   }
   .switch-btn.on { background: var(--green); border-color: var(--green); }
   .switch-btn.on.amber { background: var(--amber); border-color: var(--amber); }
-  .switch-btn.on .knob { transform: translateX(26px); background: #fff; }
+  .switch-btn.on .knob { transform: translateX(24px); background: #fff; }
 
-  /* Check-row button (pure button!) */
+  /* Check-row button */
   .chk-btn {
     width: 100%; justify-content: flex-start; text-align: left;
-    background: #0e162c; border: 1px solid var(--border); padding: 10px 12px;
+    background: var(--card3); border: 1px solid var(--border); padding: 10px 12px;
     font-size: 12.5px; font-weight: 600; color: var(--muted);
   }
   .chk-btn .box {
     width: 19px; height: 19px; border-radius: 5px; border: 2px solid #475569;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 900; flex-shrink: 0; background: #090e1d;
+    font-size: 12px; font-weight: 900; flex-shrink: 0; background: #070b14;
   }
-  .chk-btn.on { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.09); color: var(--text); }
+  .chk-btn.on { border-color: var(--green-border); background: rgba(16,185,129,0.09); color: var(--text); }
   .chk-btn.on .box { background: var(--green); border-color: var(--green); color: #052e16; }
-  .chk-btn.on.amber { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.1); }
+  .chk-btn.on.amber { border-color: var(--amber-border); background: rgba(245,158,11,0.1); color: var(--text); }
   .chk-btn.on.amber .box { background: var(--amber); border-color: var(--amber); color: #1c1917; }
-  .chk-btn.on.red { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.12); color: #fecaca; }
+  .chk-btn.on.red { border-color: var(--red-border); background: rgba(239,68,68,0.12); color: #fecaca; }
   .chk-btn.on.red .box { background: var(--red); border-color: var(--red); color: #fff; }
 
   /* Tabs */
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .tab-btn {
-    white-space: nowrap; padding: 8px 12px; font-size: 12px; border-radius: 10px;
-    background: #0e162c; border: 1px solid var(--border); color: var(--muted);
+    white-space: nowrap; padding: 8px 13px; font-size: 12.5px; border-radius: 10px;
+    background: var(--card3); border: 1px solid var(--border); color: var(--muted);
   }
-  .tab-btn.active { background: var(--green-bg); border-color: var(--green); color: #6ee7b7; font-weight: 800; }
-  .tab-btn.active-a { background: var(--amber-bg); border-color: var(--amber); color: #fcd34d; font-weight: 800; }
+  .tab-btn.active { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; font-weight: 800; }
+  .tab-btn.active-a { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; font-weight: 800; }
 
-  /* Digit & Option buttons */
+  /* Digit buttons */
   .d-btn {
-    padding: 9px 4px; font-size: 13px; font-weight: 800; border-radius: 9px;
-    background: #0e162c; border: 1px solid var(--border); color: var(--text);
+    padding: 9px 4px; font-size: 13.5px; font-weight: 800; border-radius: 9px;
+    background: var(--card3); border: 1px solid var(--border); color: var(--text);
+    font-family: var(--mono);
   }
   .d-btn.ban { background: var(--red); border-color: #f87171; color: #fff; }
   .d-btn.keep { background: var(--green); border-color: #34d399; color: #052e16; }
@@ -242,63 +258,117 @@
   /* Segment buttons */
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
   .seg button { flex: 1; min-width: 90px; font-size: 12px; padding: 8px 10px; }
-  .seg button.active { background: var(--green-bg); border-color: var(--green); color: #6ee7b7; }
-  .seg button.active-red { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
-  .seg button.active-amber { background: var(--amber-bg); border-color: var(--amber); color: #fcd34d; }
+  .seg button.active { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
+  .seg button.active-red { background: var(--red-soft); border-color: var(--red); color: #fca5a5; }
+  .seg button.active-amber { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; }
 
-  /* Output Box */
-  .big-stat {
-    font-size: 30px; font-weight: 900; color: var(--green); line-height: 1.1;
+  /* ====== UPGRADED OUTPUT HERO & PREVIEW ====== */
+  .out-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.5) 100%);
+    border: 1px solid var(--green-border); border-radius: 14px; padding: 14px 16px;
   }
-  .big-stat.amber { color: var(--amber); }
-  .out-box {
-    background: #090e1d; border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; word-break: break-all; max-height: 165px; overflow-y: auto;
-    color: #cbd5e1;
+  .out-hero.amber-hero {
+    background: linear-gradient(135deg, rgba(245,158,11,0.13) 0%, rgba(15,23,42,0.5) 100%);
+    border-color: var(--amber-border);
   }
+  .stat-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .big-num { font-size: 32px; font-weight: 900; color: #34d399; line-height: 1; font-family: var(--mono); letter-spacing: -0.5px; }
+  .big-num.amber { color: #fbbf24; }
+  .big-unit { font-size: 15px; font-weight: 800; color: var(--text); }
+  .pct-pill {
+    font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    background: rgba(16,185,129,0.2); color: #6ee7b7; font-family: var(--mono);
+  }
+  .pct-pill.amber { background: rgba(245,158,11,0.2); color: #fde68a; }
+
+  /* Stats Breakdown Table with Visual Bars */
+  .stat-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid rgba(35, 48, 74, 0.7); font-size: 12.5px;
+  }
+  .stat-row:last-child { border-bottom: none; padding-bottom: 2px; }
+  .stat-bar-track {
+    height: 4px; background: #090d16; border-radius: 999px; overflow: hidden; margin-top: 4px;
+  }
+  .stat-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); border-radius: 999px; }
+  .stat-vals { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat-cut { color: #fca5a5; font-weight: 800; }
+  .stat-rem { color: var(--dim); font-size: 11.5px; margin-left: 6px; }
+
+  /* Preview Grid & Clean Wrapped Text (NEVER splits numbers mid-digit!) */
+  .preview-shell {
+    background: var(--card3); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .num-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px;
+  }
+  .num-grid.g2d { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  .n-chip {
+    background: #141d31; border: 1px solid #243250; border-radius: 8px;
+    padding: 6px 4px; text-align: center;
+    font-family: var(--mono); font-size: 13px; font-weight: 700; color: #e2e8f0;
+  }
+  .n-chip.c2d { color: #fde68a; border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.07); }
+  .preview-divider {
+    margin: 12px 0; padding: 8px 12px; border-radius: 9px; text-align: center;
+    background: rgba(59, 130, 246, 0.1); border: 1px dashed rgba(59, 130, 246, 0.4);
+    color: #93c5fd; font-size: 12px; font-weight: 700;
+  }
+  .preview-section-lbl {
+    font-size: 10.5px; font-weight: 800; color: var(--dim); text-transform: uppercase;
+    letter-spacing: 0.5px; margin-bottom: 7px; display: flex; justify-content: space-between;
+  }
+  .out-raw {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.85;
+    color: #cbd5e1; max-height: 210px; overflow-y: auto;
+    word-break: normal; overflow-wrap: normal; white-space: normal;
+  }
+  .out-raw .tok { display: inline-block; }
+  .out-raw .sep { color: #475569; padding: 0 2px; }
+  .out-raw.raw2d { color: #fde68a; font-size: 13.5px; }
 
   /* Rule chip list */
   .rule-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: #0e162c; border: 1px solid rgba(239,68,68,0.35); border-radius: 9px;
+    background: var(--card3); border: 1px solid rgba(239,68,68,0.35); border-radius: 9px;
     padding: 7px 10px; font-size: 12px; margin-top: 6px;
   }
 
   /* Alert Banner */
   .alert-warn {
-    background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.55);
+    background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber-border);
     color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-top: 8px;
   }
   .alert-info {
-    background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.45);
+    background: rgba(59, 130, 246, 0.1); border: 1px solid var(--blue-border);
     color: #bfdbfe; border-radius: 10px; padding: 9px 12px; font-size: 12px; margin-top: 8px;
   }
 
-  /* Modal (Safe bottom margin 96px so mobile bottom bars never block buttons) */
+  /* Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82);
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
     z-index: 5000; display: none; align-items: flex-start; justify-content: center;
     padding: 14px 12px 96px 12px; overflow-y: auto;
   }
   .modal-bg.open { display: flex; }
   .modal-box {
     width: 100%; max-width: 520px; background: var(--card);
-    border: 1px solid #334572; border-radius: 16px; padding: 14px;
-    box-shadow: 0 20px 45px rgba(0,0,0,0.65); margin-top: 4px;
+    border: 1px solid #334572; border-radius: 16px; padding: 16px;
+    box-shadow: 0 24px 50px rgba(0,0,0,0.7); margin-top: 4px;
   }
   .modal-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
   .pola-opt {
     width: 100%; justify-content: space-between; text-align: left;
-    padding: 9px 10px; background: #0e162c; border: 1px solid var(--border);
+    padding: 9px 10px; background: var(--card3); border: 1px solid var(--border);
     border-radius: 10px; gap: 8px;
   }
-  .pola-opt.on { border-color: rgba(239,68,68,0.65); background: rgba(239,68,68,0.13); }
+  .pola-opt.on { border-color: var(--red-border); background: rgba(239,68,68,0.13); }
   .pola-opt .left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pola-opt .chk {
     width: 18px; height: 18px; border-radius: 5px; border: 2px solid #475569;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 900; background: #090e1d; flex-shrink: 0;
+    font-size: 11px; font-weight: 900; background: #070b14; flex-shrink: 0;
   }
   .pola-opt.on .chk { background: var(--red); border-color: var(--red); color: #fff; }
   .pola-opt .badges { display: flex; gap: 3px; flex-wrap: wrap; }
@@ -307,7 +377,7 @@
   .hidden { display: none !important; }
   .mt8 { margin-top: 8px; }
   .mt12 { margin-top: 12px; }
-  .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.4px; }
+  .lbl { font-size: 11px; color: var(--muted); font-weight: 800; margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
 </style>
 </head>
 <body>
@@ -318,8 +388,8 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni Pro</h1>
-      <span>4D Revisi Terakhir &bull; 2D Reguler &bull; Custom Filter &bull; PWA Ready</span>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.1</span></h1>
+      <span class="tagline">4D Revisi Terakhir &bull; 2D Reguler &bull; Custom Filter Lengkap</span>
     </div>
     <div class="row">
       <button type="button" class="btn-sm" id="btnOpenSettings">⚙️ Scan AI</button>
@@ -336,16 +406,13 @@
       <button type="button" class="btn-xs btn-ghost" id="btnLoadSample">Muat Contoh</button>
     </div>
 
-    <div class="row" style="margin-bottom:10px;">
-      <div style="flex:1; min-width:160px;">
-        <span class="lbl">Nama Pasaran</span>
-        <input type="text" id="inpPasaran" value="MAGNUM CAMBODIA" placeholder="Contoh: CHINA / HK / SGP / SDY" />
-      </div>
+    <div style="margin-bottom:10px;">
+      <span class="lbl">Nama Pasaran</span>
+      <input type="text" id="inpPasaran" value="MAGNUM CAMBODIA" placeholder="Contoh: CHINA / HK / SGP / SDY" />
     </div>
 
-    <!-- Scan Screenshot -->
     <div class="dropzone" id="dropzone">
-      <div style="font-weight:700; margin-bottom:6px;">📷 Scan Gambar Result (Screenshot Tabel)</div>
+      <div style="font-weight:700; margin-bottom:4px;">📷 Scan Gambar Result (Screenshot Tabel)</div>
       <div class="sub" style="margin-bottom:10px;">Pilih foto tabel history atau tempel gambar (Ctrl+V). Otomatis membaca kolom utama.</div>
       <div class="row" style="justify-content:center;">
         <button type="button" class="btn-blue btn-sm" id="btnPickImg">🖼️ Pilih Foto / Galeri</button>
@@ -354,7 +421,6 @@
       <div class="scan-status" id="scanStatus">⏳ Memproses gambar...</div>
     </div>
 
-    <!-- Bulk Paste 10 Result -->
     <div class="mt12">
       <div class="hdr" style="margin-bottom:6px;">
         <span class="lbl" style="margin:0;">Tempel 10 Result Sekaligus (Terbaru di Paling Atas / Awal)</span>
@@ -366,12 +432,11 @@
       <textarea id="inpBulk" placeholder="Tempel daftar 10 result 4D di sini (bisa langsung copy tabel, otomatis buang tanggal/tahun)..."></textarea>
     </div>
 
-    <!-- Add Single + Chips -->
     <div class="mt12">
       <div class="hdr" style="margin-bottom:4px;">
         <span class="lbl" style="margin:0;">Daftar Result Aktif (<span id="resCount">0</span>) &bull; #1 = Result Terakhir</span>
         <div class="row">
-          <input type="text" id="inpAddOne" maxlength="4" placeholder="Tambah 4D" style="width:104px; padding:6px 9px; font-size:12px;" />
+          <input type="text" id="inpAddOne" maxlength="4" placeholder="Tambah 4D" style="width:104px; padding:6px 9px; font-size:12.5px;" />
           <button type="button" class="btn-xs btn-green" id="btnAddOne">+ Tambah</button>
           <button type="button" class="btn-xs btn-red" id="btnClearRes">Hapus Semua</button>
         </div>
@@ -419,7 +484,6 @@
         </table>
       </div>
 
-      <!-- Active Thrown Rules Bar -->
       <div id="activePolaBar" class="mt8 hidden">
         <div class="hdr" style="margin-bottom:4px;">
           <span class="lbl" style="margin:0; color:#fca5a5;">🚫 Pola / Kombinasi Terbuang Aktif (<span id="activeRuleCount">0</span>)</span>
@@ -447,7 +511,7 @@
   <!-- ========================================================= -->
   <!-- PANEL MODE 4D -->
   <!-- ========================================================= -->
-  <div id="panel4D" style="display:flex; flex-direction:column; gap:14px;">
+  <div id="panel4D" style="display:flex; flex-direction:column; gap:16px;">
 
     <!-- Saklar Rumus Inti Murni 4D -->
     <div class="card">
@@ -494,15 +558,15 @@
       <!-- TAB 4D: ANGKA -->
       <div class="tab-pane-4d mt12" id="pane4d-angka">
         <div class="card-sub">
-          <div class="hdr" style="margin-bottom:6px;">
+          <div class="hdr" style="margin-bottom:8px;">
             <span class="lbl" style="margin:0;">Buang Angka per Posisi (Klik digit untuk buang)</span>
             <button type="button" class="btn-xs btn-ghost" id="btnClearAngka4D">Bersihkan</button>
           </div>
-          <div style="margin-bottom:8px;"><span class="lbl">Buang AS (Posisi 1)</span><div class="grid10" data-digitgrid="banAs"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl">Buang KOP (Posisi 2)</span><div class="grid10" data-digitgrid="banKop"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl">Buang KEPALA (Posisi 3)</span><div class="grid10" data-digitgrid="banKep"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl">Buang EKOR (Posisi 4)</span><div class="grid10" data-digitgrid="banEkor"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl" style="color:#fca5a5;">Mati Total (Buang di Semua Posisi)</span><div class="grid10" data-digitgrid="banAll"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang AS (Posisi 1)</span><div class="grid10" data-digitgrid="banAs"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang KOP (Posisi 2)</span><div class="grid10" data-digitgrid="banKop"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang KEPALA (Posisi 3)</span><div class="grid10" data-digitgrid="banKep"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang EKOR (Posisi 4)</span><div class="grid10" data-digitgrid="banEkor"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl" style="color:#fca5a5;">Mati Total (Buang di Semua Posisi)</span><div class="grid10" data-digitgrid="banAll"></div></div>
           <div><span class="lbl" style="color:#6ee7b7;">Angka Main (Minimal 1 Digit Wajib Hadir di 4D)</span><div class="grid10" data-digitgrid="mustHave"></div></div>
         </div>
       </div>
@@ -510,12 +574,8 @@
       <!-- TAB 4D: KEMBAR -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-kembar">
         <div class="card-sub">
-          <div class="hdr" style="margin-bottom:8px;">
-            <div>
-              <div style="font-weight:800;">👯 Pengaturan Hapus Kembar Custom 4D</div>
-              <div class="sub">Pilih posisi kembar mana saja yang ingin dihapus, atau izinkan semua kembar.</div>
-            </div>
-          </div>
+          <div style="font-weight:800; margin-bottom:2px;">👯 Pengaturan Hapus Kembar Custom 4D</div>
+          <div class="sub" style="margin-bottom:10px;">Pilih posisi kembar mana saja yang ingin dihapus, atau izinkan semua kembar.</div>
           <div class="row" style="margin-bottom:10px;">
             <button type="button" class="btn-xs btn-green" id="btnAllowAllTwin">✅ Tanpa Hapus Kembar (Izinkan Semua)</button>
             <button type="button" class="btn-xs btn-blue" id="btnPresetTwinStd">⚡ Setel Kembar Standar</button>
@@ -533,7 +593,7 @@
             <button type="button" class="chk-btn" data-twin4d="quad"><span class="box"></span><span>Kembar 4 Digit (Quad)</span></button>
           </div>
           <div class="alert-info">
-            💡 Jika Anda klik <b>Tanpa Hapus Kembar</b>, Tahap 1A (Kembar Standar) pada Rumus Inti Murni otomatis dimatikan agar tidak bentrok.
+            💡 Jika klik <b>Tanpa Hapus Kembar</b>, Tahap 1A (Kembar Standar) otomatis dimatikan agar tidak bentrok.
           </div>
         </div>
       </div>
@@ -612,7 +672,7 @@
         </div>
       </div>
 
-      <!-- TAB 4D: KOMBINASI / RULE BUILDER -->
+      <!-- TAB 4D: KOMBINASI -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-kombinasi">
         <div class="card-sub">
           <div style="font-weight:800; margin-bottom:4px;">🧩 Pembuat Aturan Buang Urutan &amp; Kombinasi</div>
@@ -663,12 +723,16 @@
       </div>
     </div>
 
-    <!-- OUTPUT 4D -->
+    <!-- OUTPUT 4D (UPGRADED CLEAN LOOK) -->
     <div class="card">
-      <div class="hdr">
+      <div class="out-hero">
         <div>
-          <span class="lbl" style="margin:0;">TOTAL LINE 4D LOLOS</span>
-          <div class="big-stat" id="out4DTotal">0 Line</div>
+          <span class="lbl" style="margin:0; color:#6ee7b7;">TOTAL LINE 4D LOLOS</span>
+          <div class="stat-line">
+            <span class="big-num" id="out4DNum">0</span>
+            <span class="big-unit">Line</span>
+            <span class="pct-pill" id="out4DPct">0,00%</span>
+          </div>
           <div class="sub" id="out4DMeta">Tereliminasi: 0 &bull; Waktu: 0ms</div>
         </div>
         <div class="row">
@@ -677,8 +741,14 @@
         </div>
       </div>
 
-      <!-- Ringkasan eliminasi -->
-      <div class="card-sub mt8" id="stats4DBox" style="font-size:12px;"></div>
+      <!-- Ringkasan eliminasi rapi dengan bar visual -->
+      <div class="card-sub mt12">
+        <div class="hdr" style="margin-bottom:6px;">
+          <span class="lbl" style="margin:0; color:#cbd5e1;">📊 Ringkasan Eliminasi 4D (dari 10.000 line)</span>
+          <button type="button" class="btn-xs btn-ghost" id="btnToggleStats4D">Sembunyikan ▲</button>
+        </div>
+        <div id="stats4DBox"></div>
+      </div>
 
       <!-- Cek Nomor 4D -->
       <div class="mt12">
@@ -690,10 +760,16 @@
         <div id="resCheck4D" class="mt8" style="font-size:12.5px;"></div>
       </div>
 
-      <!-- Sampel Output 4D -->
+      <!-- Pratinjau Output 4D (Grid Rapi vs Teks anti-kepotong) -->
       <div class="mt12">
-        <span class="lbl">Pratinjau Output 4D (Pemisah *)</span>
-        <div class="out-box" id="out4DBox"></div>
+        <div class="hdr" style="margin-bottom:8px;">
+          <span class="lbl" style="margin:0;">Pratinjau Output 4D</span>
+          <div class="row">
+            <button type="button" class="btn-xs btn-green" id="btnView4DGrid">▦ Kotak Rapi</button>
+            <button type="button" class="btn-xs" id="btnView4DRaw">≡ Teks (*)</button>
+          </div>
+        </div>
+        <div class="preview-shell" id="out4DPreview"></div>
       </div>
     </div>
   </div>
@@ -701,7 +777,7 @@
   <!-- ========================================================= -->
   <!-- PANEL MODE 2D -->
   <!-- ========================================================= -->
-  <div id="panel2D" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+  <div id="panel2D" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
 
     <!-- Saklar Algoritma 2D Reguler -->
     <div class="card">
@@ -751,9 +827,9 @@
 
       <div class="tab-pane-2d mt12" id="pane2d-angka">
         <div class="card-sub">
-          <div style="margin-bottom:8px;"><span class="lbl">Buang KEPALA 2D</span><div class="grid10" data-digitgrid="banKep2D"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl">Buang EKOR 2D</span><div class="grid10" data-digitgrid="banEkor2D"></div></div>
-          <div style="margin-bottom:8px;"><span class="lbl" style="color:#fca5a5;">Mati Total 2D (Kepala &amp; Ekor)</span><div class="grid10" data-digitgrid="banAll2D"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang KEPALA 2D</span><div class="grid10" data-digitgrid="banKep2D"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl">Buang EKOR 2D</span><div class="grid10" data-digitgrid="banEkor2D"></div></div>
+          <div style="margin-bottom:10px;"><span class="lbl" style="color:#fca5a5;">Mati Total 2D (Kepala &amp; Ekor)</span><div class="grid10" data-digitgrid="banAll2D"></div></div>
           <div><span class="lbl" style="color:#6ee7b7;">Angka Main 2D (Wajib Hadir di K/E)</span><div class="grid10" data-digitgrid="must2D"></div></div>
         </div>
       </div>
@@ -792,12 +868,16 @@
       </div>
     </div>
 
-    <!-- OUTPUT 2D -->
+    <!-- OUTPUT 2D (UPGRADED CLEAN LOOK) -->
     <div class="card">
-      <div class="hdr">
+      <div class="out-hero amber-hero">
         <div>
-          <span class="lbl" style="margin:0;">TOTAL AMUNISI 2D LOLOS</span>
-          <div class="big-stat amber" id="out2DTotal">0 Line</div>
+          <span class="lbl" style="margin:0; color:#fcd34d;">TOTAL AMUNISI 2D LOLOS</span>
+          <div class="stat-line">
+            <span class="big-num amber" id="out2DNum">0</span>
+            <span class="big-unit">Line</span>
+            <span class="pct-pill amber" id="out2DPct">0%</span>
+          </div>
           <div class="sub" id="out2DMeta">Tereliminasi: 0 dari 100 line</div>
         </div>
         <div class="row">
@@ -806,18 +886,29 @@
         </div>
       </div>
 
-      <div class="row mt8">
-        <button type="button" class="btn-xs btn-amber" id="btn2DOrderShuffle">🔀 Mode: Acak (Anti-Tebak)</button>
-        <button type="button" class="btn-xs" id="btn2DOrderSort">🔢 Mode: Urut (00–99)</button>
+      <div class="row mt12">
+        <button type="button" class="btn-xs btn-amber" id="btn2DOrderShuffle">🔀 Acak (Anti-Tebak)</button>
+        <button type="button" class="btn-xs" id="btn2DOrderSort">🔢 Urut (00–99)</button>
         <button type="button" class="btn-xs btn-blue" id="btn2DReshuffle">🎲 Acak Ulang</button>
       </div>
 
       <div class="mt12">
-        <span class="lbl">Hasil Lengkap 2D (Pemisah *)</span>
-        <div class="out-box" id="out2DBox" style="color:#fde68a; font-size:13px;"></div>
+        <div class="hdr" style="margin-bottom:8px;">
+          <span class="lbl" style="margin:0;">Hasil Lengkap 2D</span>
+          <div class="row">
+            <button type="button" class="btn-xs btn-amber" id="btnView2DGrid">▦ Kotak Rapi</button>
+            <button type="button" class="btn-xs" id="btnView2DRaw">≡ Teks (*)</button>
+          </div>
+        </div>
+        <div class="preview-shell" id="out2DPreview"></div>
       </div>
 
-      <div class="card-sub mt12" id="stats2DBox" style="font-size:12px;"></div>
+      <div class="card-sub mt12">
+        <div class="hdr" style="margin-bottom:6px;">
+          <span class="lbl" style="margin:0; color:#cbd5e1;">📊 Ringkasan Eliminasi 2D (dari 100 line)</span>
+        </div>
+        <div id="stats2DBox"></div>
+      </div>
 
       <div class="mt12">
         <span class="lbl">🔍 Cek Status Nomor 2D</span>
@@ -869,7 +960,7 @@
   </div>
 </div>
 
-<!-- MODAL PENGATURAN SCAN AI (GEMINI API KEY OPSIONAL) -->
+<!-- MODAL PENGATURAN SCAN AI -->
 <div class="modal-bg" id="modalSettings">
   <div class="modal-box">
     <div class="hdr">
@@ -911,7 +1002,6 @@
   function isSL(x, y) { return (x % 2) !== (y % 2); }
   function getKBKP(x, y) { return x < y ? "KB" : (x > y ? "KP" : "TW"); }
 
-  // Exact shios_data from user's script (99 in Kuda, 0 in Ular)
   var SHIOS_DATA = {
     "Kuda":    [7,19,31,43,55,67,79,91,99],
     "Kambing": [6,18,30,42,54,66,78,90],
@@ -967,7 +1057,6 @@
     };
   }
 
-  // Precompute all 10,000 4D objects once for instant <10ms filtering
   var ALL_4D = new Array(10000);
   for (var i = 0; i < 10000; i++) {
     ALL_4D[i] = getProps4D(String(i).padStart(4, "0"));
@@ -986,42 +1075,39 @@
     tab4D: "angka",
     tab2D: "angka",
     polaTblOpen: true,
+    stats4DOpen: true,
+    view4D: "grid", // "grid" | "raw"
+    view2D: "grid", // "grid" | "raw"
 
-    // 4D Core
     rumus4DOn: true,
     stages4D: {
       kembarStandar: true, posisiMati: true, nyerempet: true,
       propertiMurni: true, samaLatest: true, shioMurni: true, jmlMurni: true
     },
 
-    // 4D Custom
     banAs: new Set(), banKop: new Set(), banKep: new Set(), banEkor: new Set(),
     banAll: new Set(), mustHave: new Set(),
     twin4D: { ab:false, bc:false, cd:false, ac:false, bd:false, ad:false, abab:false, triple:false, quad:false },
     bbfs4D: { mode: "off", digits: new Set(), twinCond: "no_twin", scope: "4d", extraRules: [] },
-    colBan: {}, // key: "bs_0_BS" -> true
-    customRules: [], // [{ id, label, conds: { bs:[...], gj:[...], kbkp:[...], thtp:[...], hmsl:[...], jml_gjgp:[...], jml_bskc:[...] } }]
+    colBan: {},
+    customRules: [],
     banShioFront: new Set(), banShioBack: new Set(),
     banBijiD: new Set(), banBijiT: new Set(), banBijiB: new Set(),
 
-    // Rule builder temp
     rb: {
       bs: ["*","*","*","*"], gj: ["*","*","*","*"],
       kbkp: ["*","*","*"], thtp: ["*","*","*"], hmsl: ["*","*","*"],
       jml_gjgp: ["*","*","*"], jml_bskc: ["*","*","*"]
     },
 
-    // Modal Pola temp
     modalPola: { resultStr: "", props: null, selected: new Set(), mode: "separate" },
 
-    // 2D Core
     rumus2DOn: true,
     zonkEkor: todayLastDigit,
     stages2D: { twin: true, hist5: true, kepEkor: true, filterA: true, filterB: true, filterC: true },
     order2D: "shuffle",
     shuffleSalt: 0,
 
-    // 2D Custom
     banKep2D: new Set(), banEkor2D: new Set(), banAll2D: new Set(), must2D: new Set(),
     bbfs2D: { mode: "off", digits: new Set(), twinCond: "no_twin" },
     ban2DPola: {
@@ -1029,7 +1115,6 @@
       hmsl: new Set(), shio: new Set(), jml: new Set()
     },
 
-    // Cached results
     valid4D: [],
     stats4D: {},
     valid2D: [],
@@ -1037,7 +1122,7 @@
   };
 
   // =========================================================
-  // 3. HELPERS & UI FEEDBACK
+  // 3. HELPERS
   // =========================================================
   function $(id) { return document.getElementById(id); }
   function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
@@ -1080,7 +1165,6 @@
     document.body.removeChild(ta);
   }
 
-  // Smart parser for bulk text (ignores dates like 05-12-2026, years 2020-2029, period numbers)
   function parseResultsFromText(raw) {
     if (!raw) return [];
     var cleaned = raw
@@ -1089,21 +1173,12 @@
       .replace(/periode\s*[:#]?\s*\d{3,5}/gi, " ");
     var lines = cleaned.split(/\r?\n/);
     var out = [];
-    // If tabular (multiple 4-digit numbers per line), prefer first non-period 4-digit number per line
     var multiLineFound = [];
     lines.forEach(function(ln) {
       var matches = ln.match(/\b\d{4}\b/g);
-      if (matches && matches.length) {
-        // Heuristic: if 2+ numbers on a line and first looks sequential period (like 1258, 1257), take second
-        if (matches.length >= 2 && /^(1\d{3}|0\d{3})$/.test(matches[0]) && lines.length >= 3) {
-          multiLineFound.push(matches);
-        } else {
-          multiLineFound.push(matches);
-        }
-      }
+      if (matches && matches.length) multiLineFound.push(matches);
     });
 
-    // Check if column 0 is a descending/ascending sequence of periods (diff == 1)
     var skipFirstCol = false;
     if (multiLineFound.length >= 3) {
       var seqHits = 0;
@@ -1123,14 +1198,13 @@
         else arr.forEach(function(x) { out.push(x); });
       });
     } else {
-      var all = cleaned.match(/\b\d{4}\b/g) || [];
-      out = all;
+      out = cleaned.match(/\b\d{4}\b/g) || [];
     }
     return out.slice(0, 30);
   }
 
   // =========================================================
-  // 4. FILTER ENGINE 4D (WITH REASON TRACKING FOR CEK NOMOR)
+  // 4. FILTER ENGINE 4D
   // =========================================================
   function matchRuleConds(p, conds) {
     var keys = Object.keys(conds);
@@ -1149,10 +1223,7 @@
     for (var i = 0; i < digs.length; i++) {
       if (!digitsSet.has(digs[i])) return false;
     }
-    var hasTwin = false;
-    if (digs.length === 4) hasTwin = p.hasAnyTwin;
-    else hasTwin = (digs[0] === digs[1]);
-
+    var hasTwin = (digs.length === 4) ? p.hasAnyTwin : (digs[0] === digs[1]);
     if (twinCond === "no_twin" && hasTwin) return false;
     if (twinCond === "only_twin" && !hasTwin) return false;
     return true;
@@ -1161,7 +1232,6 @@
   function checkCandidate4D(p, ctx) {
     var a = p.a, b = p.b, c = p.c, d = p.d;
 
-    // --- CORE RUMUS INTI MURNI ---
     if (state.rumus4DOn && ctx.hasLatest) {
       if (state.stages4D.kembarStandar) {
         if (a===b || b===c || c===d || (a===c && b===d)) return { ok:false, bucket:"1A_kembar", reason:"Rumus Inti 1A: Kembar Standar" };
@@ -1205,7 +1275,6 @@
       }
     }
 
-    // --- CUSTOM ANGKA ---
     if (state.banAs.has(a)) return { ok:false, bucket:"c_angka", reason:"Custom: Buang AS " + a };
     if (state.banKop.has(b)) return { ok:false, bucket:"c_angka", reason:"Custom: Buang KOP " + b };
     if (state.banKep.has(c)) return { ok:false, bucket:"c_angka", reason:"Custom: Buang KEPALA " + c };
@@ -1217,7 +1286,6 @@
       return { ok:false, bucket:"c_angka", reason:"Custom: Tidak mengandung Angka Main" };
     }
 
-    // --- CUSTOM KEMBAR ---
     var tw = state.twin4D;
     if (tw.ab && a===b) return { ok:false, bucket:"c_kembar", reason:"Custom Kembar: AS=KOP" };
     if (tw.bc && b===c) return { ok:false, bucket:"c_kembar", reason:"Custom Kembar: KOP=KEPALA" };
@@ -1233,7 +1301,6 @@
       if (tw.triple && mx >= 3) return { ok:false, bucket:"c_kembar", reason:"Custom Kembar: Triple (3 sama)" };
     }
 
-    // --- CUSTOM BBFS ---
     var bf = state.bbfs4D;
     if (bf.mode === "exclude" && bf.digits.size > 0) {
       if (matchBbfsRule4D(p, bf.digits, bf.twinCond, bf.scope)) {
@@ -1251,7 +1318,6 @@
       }
     }
 
-    // --- CUSTOM POLA PER KOLOM ---
     var cb = state.colBan;
     if (ctx.hasColBan) {
       if (cb["bs_0_"+p.bs[0]]||cb["bs_1_"+p.bs[1]]||cb["bs_2_"+p.bs[2]]||cb["bs_3_"+p.bs[3]]) return { ok:false, bucket:"c_pola", reason:"Custom Pola Kolom: Besar/Kecil" };
@@ -1263,14 +1329,12 @@
       if (cb["jml_bskc_0_"+p.jml_bskc[0]]||cb["jml_bskc_1_"+p.jml_bskc[1]]||cb["jml_bskc_2_"+p.jml_bskc[2]]) return { ok:false, bucket:"c_pola", reason:"Custom Pola Kolom: Jml BS/KC" };
     }
 
-    // --- CUSTOM KOMBINASI / POLA TABEL RULES ---
     for (var cr = 0; cr < state.customRules.length; cr++) {
       if (matchRuleConds(p, state.customRules[cr].conds)) {
         return { ok:false, bucket:"c_kombinasi", reason:"Aturan Pola: " + state.customRules[cr].label };
       }
     }
 
-    // --- CUSTOM SHIO & BIJI ---
     if (state.banShioFront.has(p.shioFront)) return { ok:false, bucket:"c_shio", reason:"Custom: Buang Shio Depan (" + p.shioFront + ")" };
     if (state.banShioBack.has(p.shioBack)) return { ok:false, bucket:"c_shio", reason:"Custom: Buang Shio Belakang (" + p.shioBack + ")" };
     if (state.banBijiD.has(p.jd)) return { ok:false, bucket:"c_shio", reason:"Custom: Buang Biji Depan " + p.jd };
@@ -1299,6 +1363,53 @@
     };
   }
 
+  function renderRawTokens(arr, is2d) {
+    return arr.map(function(n, idx) {
+      return "<span class='tok'>" + n + (idx < arr.length - 1 ? "<span class='sep'>*</span>" : "") + "</span>";
+    }).join("");
+  }
+
+  function renderPreview4D() {
+    var box = $("out4DPreview");
+    var valid = state.valid4D;
+    $("btnView4DGrid").className = "btn-xs" + (state.view4D === "grid" ? " btn-green" : "");
+    $("btnView4DRaw").className = "btn-xs" + (state.view4D === "raw" ? " btn-green" : "");
+
+    if (!valid.length) {
+      box.innerHTML = "<div class='sub' style='text-align:center;padding:12px;'>Tidak ada kombinasi yang lolos — longgarkan filter Anda.</div>";
+      return;
+    }
+
+    var isTrunc = valid.length > 100;
+    var head = isTrunc ? valid.slice(0, 40) : valid;
+    var tail = isTrunc ? valid.slice(-40) : [];
+    var hiddenCount = valid.length - head.length - tail.length;
+
+    if (state.view4D === "grid") {
+      if (!isTrunc) {
+        box.innerHTML = "<div class='num-grid'>" + valid.map(function(n){ return "<div class='n-chip'>" + n + "</div>"; }).join("") + "</div>";
+      } else {
+        box.innerHTML =
+          "<div class='preview-section-lbl'><span>40 Line Awal</span><span>#1 – #40</span></div>" +
+          "<div class='num-grid'>" + head.map(function(n){ return "<div class='n-chip'>" + n + "</div>"; }).join("") + "</div>" +
+          "<div class='preview-divider'>⋯ " + fmtNum(hiddenCount) + " line lainnya tersembunyi — tekan <b>Salin (*)</b> atau <b>Unduh .TXT</b> untuk seluruh " + fmtNum(valid.length) + " line ⋯</div>" +
+          "<div class='preview-section-lbl'><span>40 Line Akhir</span><span>#" + fmtNum(valid.length - 39) + " – #" + fmtNum(valid.length) + "</span></div>" +
+          "<div class='num-grid'>" + tail.map(function(n){ return "<div class='n-chip'>" + n + "</div>"; }).join("") + "</div>";
+      }
+    } else {
+      if (!isTrunc) {
+        box.innerHTML = "<div class='out-raw'>" + renderRawTokens(valid, false) + "</div>";
+      } else {
+        box.innerHTML =
+          "<div class='preview-section-lbl'><span>40 Line Awal (Pemisah *)</span></div>" +
+          "<div class='out-raw'>" + renderRawTokens(head, false) + "</div>" +
+          "<div class='preview-divider'>⋯ " + fmtNum(hiddenCount) + " line lainnya — tekan <b>Salin (*)</b> atau <b>Unduh .TXT</b> untuk seluruh " + fmtNum(valid.length) + " line ⋯</div>" +
+          "<div class='preview-section-lbl'><span>40 Line Akhir (Pemisah *)</span></div>" +
+          "<div class='out-raw'>" + renderRawTokens(tail, false) + "</div>";
+      }
+    }
+  }
+
   function recalculate4D() {
     try {
       var t0 = performance.now();
@@ -1320,21 +1431,12 @@
 
       var pct = ((valid.length / 10000) * 100).toFixed(2).replace(".", ",");
       $("badge4D").textContent = fmtNum(valid.length) + " Line";
-      $("out4DTotal").textContent = fmtNum(valid.length) + " Line (" + pct + "%)";
-      $("out4DMeta").textContent = "Tereliminasi: " + fmtNum(10000 - valid.length) + " • Waktu: " + dt + "ms";
+      $("out4DNum").textContent = fmtNum(valid.length);
+      $("out4DPct").textContent = pct + "%";
+      $("out4DMeta").textContent = "Tereliminasi: " + fmtNum(10000 - valid.length) + " line • Hitung: " + dt + "ms";
 
-      if (valid.length === 0) {
-        $("out4DBox").textContent = "(Tidak ada kombinasi yang lolos — longgarkan filter Anda)";
-      } else if (valid.length <= 200) {
-        $("out4DBox").textContent = valid.join("*");
-      } else {
-        $("out4DBox").textContent =
-          valid.slice(0, 60).join("*") +
-          "\n\n... (" + fmtNum(valid.length - 120) + " line lainnya — klik Salin atau Unduh .TXT untuk seluruh " + fmtNum(valid.length) + " line) ...\n\n" +
-          valid.slice(-60).join("*");
-      }
+      renderPreview4D();
 
-      // Render stats breakdown
       var labels = [
         ["1A_kembar", "1A. Kembar Standar"],
         ["1B_posisi", "1B. Posisi Mati"],
@@ -1343,22 +1445,25 @@
         ["4_sama", "4. Kesamaan Result Terakhir"],
         ["5_shio", "5. Shio Murni (Revisi)"],
         ["6_jml", "6. Jumlah Murni (Revisi)"],
-        ["c_angka", "Custom: Angka/Posisi"],
+        ["c_angka", "Custom: Angka / Posisi"],
         ["c_kembar", "Custom: Kembar"],
         ["c_bbfs", "Custom: BBFS"],
         ["c_pola", "Custom: Pola Kolom"],
         ["c_kombinasi", "Custom: Urutan & Kombinasi"],
         ["c_shio", "Custom: Shio & Biji"]
       ];
-      var html = "<div style='font-weight:800;margin-bottom:6px;color:#cbd5e1;'>Ringkasan Eliminasi 4D (dari 10.000 line):</div>";
+      var html = "";
       var rem = 10000;
       labels.forEach(function(item) {
         var v = counts[item[0]] || 0;
         if (v > 0 || item[0].indexOf("c_") !== 0) {
           rem -= v;
-          html += "<div style='display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #1e293b;'>" +
-            "<span style='color:#94a3b8;'>" + item[1] + "</span>" +
-            "<span><b style='color:#fca5a5;'>-" + fmtNum(v) + "</b> <span style='color:#64748b;'>(sisa " + fmtNum(rem) + ")</span></span></div>";
+          var barW = Math.min(100, Math.round((v / 3500) * 100));
+          html += "<div class='stat-row'>" +
+            "<div><div style='color:#cbd5e1;font-weight:600;'>" + item[1] + "</div>" +
+            "<div class='stat-bar-track'><div class='stat-bar-fill' style='width:" + barW + "%;'></div></div></div>" +
+            "<div class='stat-vals'><span class='stat-cut'>-" + fmtNum(v) + "</span><span class='stat-rem'>sisa " + fmtNum(rem) + "</span></div>" +
+          "</div>";
         }
       });
       $("stats4DBox").innerHTML = html;
@@ -1373,7 +1478,7 @@
   }
 
   // =========================================================
-  // 5. FILTER ENGINE 2D (EXACT MATCH WITH USER'S 2D SCRIPT)
+  // 5. FILTER ENGINE 2D
   // =========================================================
   function mulberry32(seed) {
     var a = seed >>> 0;
@@ -1452,13 +1557,11 @@
       }
     }
 
-    // Custom 2D Angka
     if (state.banKep2D.has(ch)) return { ok:false, bucket:"c_angka", reason:"Custom 2D: Buang Kepala " + ch };
     if (state.banEkor2D.has(ct)) return { ok:false, bucket:"c_angka", reason:"Custom 2D: Buang Ekor " + ct };
     if (state.banAll2D.has(ch) || state.banAll2D.has(ct)) return { ok:false, bucket:"c_angka", reason:"Custom 2D: Angka Mati Total" };
     if (state.must2D.size > 0 && !(state.must2D.has(ch) || state.must2D.has(ct))) return { ok:false, bucket:"c_angka", reason:"Custom 2D: Tidak ada Angka Main" };
 
-    // Custom 2D BBFS
     var bf2 = state.bbfs2D;
     if (bf2.mode !== "off" && bf2.digits.size > 0) {
       var inDig = bf2.digits.has(ch) && bf2.digits.has(ct);
@@ -1468,7 +1571,6 @@
       if (bf2.mode === "only" && !condOk) return { ok:false, bucket:"c_bbfs", reason:"Custom 2D: Di luar Khusus BBFS" };
     }
 
-    // Custom 2D Pola
     var bp = state.ban2DPola;
     var kkState = ch < ct ? "KB" : (ch > ct ? "KP" : "TW");
     var thtpState = cTengah ? "TH" : "TP";
@@ -1482,6 +1584,23 @@
     if (bp.jml.has(cJ)) return { ok:false, bucket:"c_pola", reason:"Custom 2D Jumlah: " + cJ };
 
     return { ok: true };
+  }
+
+  function renderPreview2D() {
+    var box = $("out2DPreview");
+    var list = state.valid2D;
+    $("btnView2DGrid").className = "btn-xs" + (state.view2D === "grid" ? " btn-amber" : "");
+    $("btnView2DRaw").className = "btn-xs" + (state.view2D === "raw" ? " btn-amber" : "");
+
+    if (!list.length) {
+      box.innerHTML = "<div class='sub' style='text-align:center;padding:10px;'>0 Line — longgarkan filter 2D Anda.</div>";
+      return;
+    }
+    if (state.view2D === "grid") {
+      box.innerHTML = "<div class='num-grid g2d'>" + list.map(function(n){ return "<div class='n-chip c2d'>" + n + "</div>"; }).join("") + "</div>";
+    } else {
+      box.innerHTML = "<div class='out-raw raw2d'>" + renderRawTokens(list, true) + "</div>";
+    }
   }
 
   function recalculate2D() {
@@ -1504,9 +1623,11 @@
         : "Masukkan minimal 1 result 4D di atas.";
 
       $("badge2D").textContent = display.length + " Line";
-      $("out2DTotal").textContent = display.length + " Line";
+      $("out2DNum").textContent = display.length;
+      $("out2DPct").textContent = display.length + "%";
       $("out2DMeta").textContent = "Tereliminasi: " + (100 - display.length) + " dari 100 line";
-      $("out2DBox").textContent = display.length ? display.join("*") : "(0 Line — longgarkan filter 2D Anda)";
+
+      renderPreview2D();
 
       var labels = [
         ["twin", "Twin / Kembar"],
@@ -1520,15 +1641,18 @@
         ["c_bbfs", "Custom 2D: BBFS"],
         ["c_pola", "Custom 2D: Pola & Shio"]
       ];
-      var html = "<div style='font-weight:800;margin-bottom:5px;color:#cbd5e1;'>Ringkasan Eliminasi 2D (dari 100 line):</div>";
+      var html = "";
       var rem = 100;
       labels.forEach(function(item) {
         var v = counts[item[0]] || 0;
         if (v > 0 || item[0].indexOf("c_") !== 0) {
           rem -= v;
-          html += "<div style='display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #1e293b;'>" +
-            "<span style='color:#94a3b8;'>" + item[1] + "</span>" +
-            "<span><b style='color:#fca5a5;'>-" + v + "</b> <span style='color:#64748b;'>(sisa " + rem + ")</span></span></div>";
+          var barW = Math.min(100, Math.round((v / 25) * 100));
+          html += "<div class='stat-row'>" +
+            "<div><div style='color:#cbd5e1;font-weight:600;'>" + item[1] + "</div>" +
+            "<div class='stat-bar-track'><div class='stat-bar-fill' style='width:" + barW + "%;'></div></div></div>" +
+            "<div class='stat-vals'><span class='stat-cut'>-" + v + "</span><span class='stat-rem'>sisa " + rem + "</span></div>" +
+          "</div>";
         }
       });
       $("stats2DBox").innerHTML = html;
@@ -1604,8 +1728,7 @@
   }
 
   function renderDigitGrids() {
-    var grids = document.querySelectorAll("[data-digitgrid]");
-    grids.forEach(function(grid) {
+    document.querySelectorAll("[data-digitgrid]").forEach(function(grid) {
       var key = grid.getAttribute("data-digitgrid");
       var setObj = state[key];
       var isKeep = (key === "mustHave" || key === "must2D");
@@ -1619,8 +1742,7 @@
   }
 
   function renderTwin4DButtons() {
-    var btns = document.querySelectorAll("[data-twin4d]");
-    btns.forEach(function(b) {
+    document.querySelectorAll("[data-twin4d]").forEach(function(b) {
       var k = b.getAttribute("data-twin4d");
       var on = !!state.twin4D[k];
       b.className = "chk-btn" + (on ? " on red" : "");
@@ -1772,7 +1894,7 @@
         }).join("");
         return "<select data-rbsel='" + cat.key + "' data-rbidx='" + idx + "' style='padding:6px 4px;font-size:12px;text-align:center;'>" + opts + "</select>";
       }).join("");
-      return "<div style='background:#0e162c;border:1px solid var(--border);border-radius:10px;padding:8px;'>" +
+      return "<div style='background:var(--card3);border:1px solid var(--border);border-radius:10px;padding:8px;'>" +
         "<span class='lbl'>" + cat.name + "</span>" +
         "<div style='display:grid;grid-template-columns:repeat(" + arr.length + ",1fr);gap:4px;'>" + sels + "</div></div>";
     }).join("");
@@ -1852,7 +1974,7 @@
   }
 
   // =========================================================
-  // 7. MODAL PILIH POLA (PURE BUTTONS, LIVE ESTIMATES)
+  // 7. MODAL PILIH POLA
   // =========================================================
   var POLA_META = [
     { key:"bs", title:"Besar / Kecil (A-C-K-E)", short:"BS/KC" },
@@ -1884,7 +2006,6 @@
     var p = mp.props;
     if (!p) return;
 
-    // Pre-calculate individual cut estimates from current valid4D
     var validProps = state.valid4D.map(function(s){ return ALL_4D[parseInt(s, 10)]; });
 
     $("modalPolaList").innerHTML = POLA_META.map(function(m) {
@@ -1914,7 +2035,6 @@
       ? "Terpisah: Setiap pola tercentang menjadi aturan buang sendiri (lebih banyak line terpotong)."
       : "Gabungan (AND): Hanya membuang angka yang cocok dengan SEMUA pola tercentang sekaligus.";
 
-    // Calculate total cut estimate
     var selKeys = Array.from(mp.selected);
     var totalCut = 0;
     if (selKeys.length > 0) {
@@ -1970,7 +2090,7 @@
   }
 
   // =========================================================
-  // 8. IMAGE SCANNING (GEMINI VISION OPTIONAL + TESSERACT OCR)
+  // 8. IMAGE SCANNING
   // =========================================================
   function loadTesseract() {
     return new Promise(function(resolve, reject) {
@@ -2036,7 +2156,6 @@
         }
       }
 
-      // Fallback OCR (Tesseract.js)
       st.textContent = "🔍 Memuat mesin OCR gratis (Tesseract.js)...";
       var T = await loadTesseract();
       st.textContent = "🔍 Membaca angka dari gambar (tunggu ±5–10 detik)...";
@@ -2065,14 +2184,13 @@
   }
 
   // =========================================================
-  // 9. EVENT DELEGATION (100% RELIABLE ON MOBILE & DESKTOP)
+  // 9. EVENT DELEGATION
   // =========================================================
   document.addEventListener("click", function(e) {
     var btn = e.target.closest("button");
     if (!btn) return;
     var id = btn.id;
 
-    // Header / Settings
     if (id === "btnOpenSettings") {
       $("inpApiKey").value = localStorage.getItem("gemini_api_key") || "";
       $("modalSettings").classList.add("open");
@@ -2092,7 +2210,6 @@
       return;
     }
 
-    // Input actions
     if (id === "btnPickImg") { $("inpFileImg").click(); return; }
     if (id === "btnLoadSample") {
       state.pasaran = "MAGNUM CAMBODIA";
@@ -2137,23 +2254,29 @@
       return;
     }
     if (btn.hasAttribute("data-delres")) {
-      var idx = parseInt(btn.getAttribute("data-delres"), 10);
-      state.results.splice(idx, 1);
+      state.results.splice(parseInt(btn.getAttribute("data-delres"), 10), 1);
       onResultsUpdated();
       return;
     }
 
-    // Tabel Pola Dasar toggle & modal
     if (id === "btnTogglePolaTbl") {
       state.polaTblOpen = !state.polaTblOpen;
       $("polaTblSection").classList.toggle("hidden", !state.polaTblOpen);
       btn.textContent = state.polaTblOpen ? "Tutup ▲" : "Buka ▼";
       return;
     }
-    if (btn.hasAttribute("data-openpola")) {
-      openModalPola(btn.getAttribute("data-openpola"));
+    if (id === "btnToggleStats4D") {
+      state.stats4DOpen = !state.stats4DOpen;
+      $("stats4DBox").classList.toggle("hidden", !state.stats4DOpen);
+      btn.textContent = state.stats4DOpen ? "Sembunyikan ▲" : "Tampilkan ▼";
       return;
     }
+    if (id === "btnView4DGrid") { state.view4D = "grid"; renderPreview4D(); return; }
+    if (id === "btnView4DRaw") { state.view4D = "raw"; renderPreview4D(); return; }
+    if (id === "btnView2DGrid") { state.view2D = "grid"; renderPreview2D(); return; }
+    if (id === "btnView2DRaw") { state.view2D = "raw"; renderPreview2D(); return; }
+
+    if (btn.hasAttribute("data-openpola")) { openModalPola(btn.getAttribute("data-openpola")); return; }
     if (id === "btnCloseModalPola" || id === "btnCancelModalPola") { closeModalPola(); return; }
     if (id === "btnApplyModalPola") { applyModalPola(); return; }
     if (btn.hasAttribute("data-mpkey")) {
@@ -2163,64 +2286,44 @@
       renderModalPola();
       return;
     }
-    if (btn.hasAttribute("data-mpmode")) {
-      state.modalPola.mode = btn.getAttribute("data-mpmode");
-      renderModalPola();
-      return;
-    }
+    if (btn.hasAttribute("data-mpmode")) { state.modalPola.mode = btn.getAttribute("data-mpmode"); renderModalPola(); return; }
     if (id === "btnMPAll") { POLA_META.forEach(function(m){ state.modalPola.selected.add(m.key); }); renderModalPola(); return; }
     if (id === "btnMPNone") { state.modalPola.selected.clear(); renderModalPola(); return; }
     if (id === "btnMPBsGj") { state.modalPola.selected = new Set(["bs","gj"]); renderModalPola(); return; }
     if (id === "btnMPKbTh") { state.modalPola.selected = new Set(["kbkp","thtp"]); renderModalPola(); return; }
 
-    // Rules delete
     if (btn.hasAttribute("data-delrule")) {
       var rid = btn.getAttribute("data-delrule");
       state.customRules = state.customRules.filter(function(r){ return r.id !== rid; });
-      renderActiveRules();
-      recalculate4D();
+      renderActiveRules(); recalculate4D();
       return;
     }
     if (id === "btnClearAllRules") {
-      state.customRules = [];
-      renderActiveRules();
-      recalculate4D();
+      state.customRules = []; renderActiveRules(); recalculate4D();
       showToast("Semua aturan pola dihapus");
       return;
     }
 
-    // Mode Switcher
     if (id === "btnMode4D") {
       state.mode = "4D";
-      $("panel4D").classList.remove("hidden");
-      $("panel2D").classList.add("hidden");
-      $("btnMode4D").classList.add("active-4d");
-      $("btnMode2D").classList.remove("active-2d");
+      $("panel4D").classList.remove("hidden"); $("panel2D").classList.add("hidden");
+      $("btnMode4D").classList.add("active-4d"); $("btnMode2D").classList.remove("active-2d");
       recalculate4D();
       return;
     }
     if (id === "btnMode2D") {
       state.mode = "2D";
-      $("panel2D").classList.remove("hidden");
-      $("panel4D").classList.add("hidden");
-      $("btnMode2D").classList.add("active-2d");
-      $("btnMode4D").classList.remove("active-4d");
+      $("panel2D").classList.remove("hidden"); $("panel4D").classList.add("hidden");
+      $("btnMode2D").classList.add("active-2d"); $("btnMode4D").classList.remove("active-4d");
       recalculate2D();
       return;
     }
 
-    // 4D Core Switch & Stages
-    if (id === "swRumus4D") {
-      state.rumus4DOn = !state.rumus4DOn;
-      renderStage4DButtons();
-      recalculate4D();
-      return;
-    }
+    if (id === "swRumus4D") { state.rumus4DOn = !state.rumus4DOn; renderStage4DButtons(); recalculate4D(); return; }
     if (btn.hasAttribute("data-stage4d")) {
       var sk = btn.getAttribute("data-stage4d");
       state.stages4D[sk] = !state.stages4D[sk];
-      renderStage4DButtons();
-      recalculate4D();
+      renderStage4DButtons(); recalculate4D();
       return;
     }
     if (id === "btnResetCustom4D") {
@@ -2237,24 +2340,16 @@
       return;
     }
 
-    // 4D Tabs
     if (btn.hasAttribute("data-tab4d")) {
       state.tab4D = btn.getAttribute("data-tab4d");
-      document.querySelectorAll("[data-tab4d]").forEach(function(t){
-        t.classList.toggle("active", t.getAttribute("data-tab4d") === state.tab4D);
-      });
-      document.querySelectorAll(".tab-pane-4d").forEach(function(p){
-        p.classList.toggle("hidden", p.id !== "pane4d-" + state.tab4D);
-      });
+      document.querySelectorAll("[data-tab4d]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab4d") === state.tab4D); });
+      document.querySelectorAll(".tab-pane-4d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane4d-" + state.tab4D); });
       return;
     }
 
-    // Digit Grids (both 4D & 2D)
     if (btn.hasAttribute("data-dgkey")) {
-      var gk = btn.getAttribute("data-dgkey");
-      var gv = parseInt(btn.getAttribute("data-dgval"), 10);
-      if (state[gk].has(gv)) state[gk].delete(gv);
-      else state[gk].add(gv);
+      var gk = btn.getAttribute("data-dgkey"), gv = parseInt(btn.getAttribute("data-dgval"), 10);
+      if (state[gk].has(gv)) state[gk].delete(gv); else state[gk].add(gv);
       renderDigitGrids();
       if (gk.indexOf("2D") !== -1) recalculate2D(); else recalculate4D();
       return;
@@ -2265,7 +2360,6 @@
       return;
     }
 
-    // Twin 4D controls
     if (btn.hasAttribute("data-twin4d")) {
       var tk = btn.getAttribute("data-twin4d");
       state.twin4D[tk] = !state.twin4D[tk];
@@ -2293,38 +2387,18 @@
       return;
     }
 
-    // BBFS 4D controls
-    if (btn.hasAttribute("data-bbfs4dmode")) {
-      state.bbfs4D.mode = btn.getAttribute("data-bbfs4dmode");
-      renderBbfs4D(); recalculate4D();
-      return;
-    }
-    if (btn.hasAttribute("data-bbfs4dtwin")) {
-      state.bbfs4D.twinCond = btn.getAttribute("data-bbfs4dtwin");
-      renderBbfs4D(); recalculate4D();
-      return;
-    }
+    if (btn.hasAttribute("data-bbfs4dmode")) { state.bbfs4D.mode = btn.getAttribute("data-bbfs4dmode"); renderBbfs4D(); recalculate4D(); return; }
+    if (btn.hasAttribute("data-bbfs4dtwin")) { state.bbfs4D.twinCond = btn.getAttribute("data-bbfs4dtwin"); renderBbfs4D(); recalculate4D(); return; }
     if (btn.hasAttribute("data-bbfs4ddig")) {
       var bd = parseInt(btn.getAttribute("data-bbfs4ddig"), 10);
-      if (state.bbfs4D.digits.has(bd)) state.bbfs4D.digits.delete(bd);
-      else state.bbfs4D.digits.add(bd);
+      if (state.bbfs4D.digits.has(bd)) state.bbfs4D.digits.delete(bd); else state.bbfs4D.digits.add(bd);
       renderBbfs4D(); recalculate4D();
       return;
     }
-    if (id === "btnBbfs4DAll") {
-      for (var d = 0; d <= 9; d++) state.bbfs4D.digits.add(d);
-      renderBbfs4D(); recalculate4D();
-      return;
-    }
-    if (id === "btnBbfs4DClear") {
-      state.bbfs4D.digits.clear();
-      renderBbfs4D(); recalculate4D();
-      return;
-    }
+    if (id === "btnBbfs4DAll") { for (var d = 0; d <= 9; d++) state.bbfs4D.digits.add(d); renderBbfs4D(); recalculate4D(); return; }
+    if (id === "btnBbfs4DClear") { state.bbfs4D.digits.clear(); renderBbfs4D(); recalculate4D(); return; }
     if (id === "btnPresetNoTwin09") {
-      state.bbfs4D.mode = "exclude";
-      state.bbfs4D.twinCond = "no_twin";
-      state.bbfs4D.scope = "4d";
+      state.bbfs4D.mode = "exclude"; state.bbfs4D.twinCond = "no_twin"; state.bbfs4D.scope = "4d";
       state.bbfs4D.digits = new Set([0,1,2,3,4,5,6,7,8,9]);
       renderBbfs4D(); recalculate4D();
       showToast("Preset aktif: Hapus semua 4D tanpa kembar (5.040 line)");
@@ -2335,9 +2409,7 @@
       var ds = Array.from(state.bbfs4D.digits).sort().join("");
       var tl = state.bbfs4D.twinCond === "no_twin" ? "Tanpa Kembar" : (state.bbfs4D.twinCond === "only_twin" ? "Hanya Kembar" : "Semua");
       state.bbfs4D.extraRules.push({
-        digits: new Set(state.bbfs4D.digits),
-        twinCond: state.bbfs4D.twinCond,
-        scope: state.bbfs4D.scope,
+        digits: new Set(state.bbfs4D.digits), twinCond: state.bbfs4D.twinCond, scope: state.bbfs4D.scope,
         label: "BBFS " + ds + " (" + state.bbfs4D.scope.toUpperCase() + ", " + tl + ")"
       });
       renderBbfs4D(); recalculate4D();
@@ -2350,20 +2422,14 @@
       return;
     }
 
-    // Col Pola 4D
     if (btn.hasAttribute("data-colban")) {
       var ck = btn.getAttribute("data-colban");
-      if (state.colBan[ck]) delete state.colBan[ck];
-      else state.colBan[ck] = true;
+      if (state.colBan[ck]) delete state.colBan[ck]; else state.colBan[ck] = true;
       renderColPolaGrid(); recalculate4D();
       return;
     }
-    if (id === "btnClearColPola") {
-      state.colBan = {}; renderColPolaGrid(); recalculate4D();
-      return;
-    }
+    if (id === "btnClearColPola") { state.colBan = {}; renderColPolaGrid(); recalculate4D(); return; }
 
-    // Rule Builder
     if (id === "btnResetRB") {
       state.rb = { bs:["*","*","*","*"], gj:["*","*","*","*"], kbkp:["*","*","*"], thtp:["*","*","*"], hmsl:["*","*","*"], jml_gjgp:["*","*","*"], jml_bskc:["*","*","*"] };
       renderRuleBuilder();
@@ -2378,10 +2444,8 @@
       return;
     }
 
-    // Shio 4D
     if (btn.hasAttribute("data-shio4d")) {
-      var side = btn.getAttribute("data-shio4d");
-      var sname = btn.getAttribute("data-shioname");
+      var side = btn.getAttribute("data-shio4d"), sname = btn.getAttribute("data-shioname");
       var targetSet = side === "front" ? state.banShioFront : state.banShioBack;
       if (targetSet.has(sname)) targetSet.delete(sname); else targetSet.add(sname);
       renderShioGrids4D(); recalculate4D();
@@ -2394,7 +2458,6 @@
       return;
     }
 
-    // Output 4D actions
     if (id === "btnCopy4D") { copyText(state.valid4D.join("*"), fmtNum(state.valid4D.length) + " line 4D"); return; }
     if (id === "btnDl4D") {
       if (!state.valid4D.length) { showToast("Tidak ada line 4D untuk diunduh", "warn"); return; }
@@ -2414,12 +2477,7 @@
       return;
     }
 
-    // 2D Controls
-    if (id === "swRumus2D") {
-      state.rumus2DOn = !state.rumus2DOn;
-      renderStage2DButtons(); recalculate2D();
-      return;
-    }
+    if (id === "swRumus2D") { state.rumus2DOn = !state.rumus2DOn; renderStage2DButtons(); recalculate2D(); return; }
     if (btn.hasAttribute("data-stage2d")) {
       var s2 = btn.getAttribute("data-stage2d");
       state.stages2D[s2] = !state.stages2D[s2];
@@ -2443,12 +2501,8 @@
     }
     if (btn.hasAttribute("data-tab2d")) {
       state.tab2D = btn.getAttribute("data-tab2d");
-      document.querySelectorAll("[data-tab2d]").forEach(function(t){
-        t.classList.toggle("active-a", t.getAttribute("data-tab2d") === state.tab2D);
-      });
-      document.querySelectorAll(".tab-pane-2d").forEach(function(p){
-        p.classList.toggle("hidden", p.id !== "pane2d-" + state.tab2D);
-      });
+      document.querySelectorAll("[data-tab2d]").forEach(function(t){ t.classList.toggle("active-a", t.getAttribute("data-tab2d") === state.tab2D); });
+      document.querySelectorAll(".tab-pane-2d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane2d-" + state.tab2D); });
       return;
     }
     if (btn.hasAttribute("data-bbfs2dmode")) { state.bbfs2D.mode = btn.getAttribute("data-bbfs2dmode"); renderBbfs2D(); recalculate2D(); return; }
@@ -2463,34 +2517,28 @@
     if (id === "btnBbfs2DClear") { state.bbfs2D.digits.clear(); renderBbfs2D(); recalculate2D(); return; }
 
     if (btn.hasAttribute("data-p2cat")) {
-      var pc = btn.getAttribute("data-p2cat");
-      var pv = btn.getAttribute("data-p2val");
+      var pc = btn.getAttribute("data-p2cat"), pv = btn.getAttribute("data-p2val");
       if (pc === "jml") pv = parseInt(pv, 10);
       if (state.ban2DPola[pc].has(pv)) state.ban2DPola[pc].delete(pv); else state.ban2DPola[pc].add(pv);
       renderPola2DGrid(); recalculate2D();
       return;
     }
 
-    // Output 2D actions
     if (id === "btn2DOrderShuffle") {
       state.order2D = "shuffle";
-      $("btn2DOrderShuffle").className = "btn-xs btn-amber";
-      $("btn2DOrderSort").className = "btn-xs";
+      $("btn2DOrderShuffle").className = "btn-xs btn-amber"; $("btn2DOrderSort").className = "btn-xs";
       recalculate2D();
       return;
     }
     if (id === "btn2DOrderSort") {
       state.order2D = "sort";
-      $("btn2DOrderSort").className = "btn-xs btn-amber";
-      $("btn2DOrderShuffle").className = "btn-xs";
+      $("btn2DOrderSort").className = "btn-xs btn-amber"; $("btn2DOrderShuffle").className = "btn-xs";
       recalculate2D();
       return;
     }
     if (id === "btn2DReshuffle") {
-      state.order2D = "shuffle";
-      state.shuffleSalt++;
-      $("btn2DOrderShuffle").className = "btn-xs btn-amber";
-      $("btn2DOrderSort").className = "btn-xs";
+      state.order2D = "shuffle"; state.shuffleSalt++;
+      $("btn2DOrderShuffle").className = "btn-xs btn-amber"; $("btn2DOrderSort").className = "btn-xs";
       recalculate2D();
       showToast("Urutan 2D diacak ulang!");
       return;
@@ -2515,7 +2563,6 @@
     }
   });
 
-  // Inputs & Selects change handlers
   $("inpPasaran").addEventListener("input", function(e) { state.pasaran = e.target.value; });
   $("selBbfs4DScope").addEventListener("change", function(e) { state.bbfs4D.scope = e.target.value; renderBbfs4D(); recalculate4D(); });
   $("inpBbfs4DText").addEventListener("input", function(e) {
@@ -2535,7 +2582,6 @@
     }
   });
 
-  // File upload, drag & drop, paste image
   $("inpFileImg").addEventListener("change", function(e) {
     if (e.target.files && e.target.files[0]) {
       scanImageFile(e.target.files[0]);
@@ -2559,7 +2605,6 @@
     }
   });
 
-  // Close modal when clicking dark backdrop
   $("modalPola").addEventListener("click", function(e) { if (e.target === $("modalPola")) closeModalPola(); });
   $("modalSettings").addEventListener("click", function(e) { if (e.target === $("modalSettings")) $("modalSettings").classList.remove("open"); });
 
