@@ -423,7 +423,7 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.3</span></h1>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.4</span></h1>
       <span class="tagline">Scan Anti-Salah Kolom &bull; Auto-Save &bull; Arsip Live Draw &bull; 4D &amp; 2D</span>
     </div>
     <div class="row">
@@ -1440,8 +1440,9 @@
   function parseResultsFromText(raw) {
     if (!raw) return [];
     var cleaned = raw
-      .replace(/\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b/g, " ")
-      .replace(/\b20\d{2}\b/g, " ")
+      .replace(/.*(?:copyright|all\s+rights|reserved|©).*$/gim, " ")
+      .replace(/\b\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?[-/.]?/g, " ")
+      .replace(/\b(?:19|20)\d{2}\b/g, " ")
       .replace(/periode\s*[:#]?\s*\d{3,5}/gi, " ");
     var lines = cleaned.split(/\r?\n/);
     var out = [];
@@ -2516,7 +2517,7 @@
   }
 
   // =========================================================
-  // 9. IMAGE SCANNING v2.3 (ANTI-PERIODE & ANTI-PRIZE-2)
+  // 9. IMAGE SCANNING v2.4 (KUNCI KOLOM SETELAH PERIODE + ANTI-FOOTER)
   // =========================================================
   function loadTesseract() {
     return new Promise(function(resolve, reject) {
@@ -2542,7 +2543,7 @@
     });
   }
 
-  // Preprocess dark-mode screenshots using max(R,G,B) so dim orange/gold digits become crisp pitch-black on pure white!
+  // Preprocess dark-mode screenshots using max(R,G,B) so dim orange/gold digits become crisp pitch-black on pure white
   function preprocessImageForOCR(file) {
     return new Promise(function(resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -2559,7 +2560,6 @@
           var imgData = ctx.getImageData(0, 0, w, h);
           var d = imgData.data;
 
-          // Sample average brightness to detect dark mode
           var sumLum = 0, sampleCount = 0;
           for (var i = 0; i < d.length; i += 64) {
             sumLum += (d[i] + d[i+1] + d[i+2]) / 3;
@@ -2571,9 +2571,7 @@
             var r = d[p], g = d[p+1], b = d[p+2];
             var val;
             if (isDark) {
-              // max(R,G,B) lifts dim orange/gold text (e.g. R=190,G=110,B=45) to bright white before inverting!
               var peak = Math.max(r, g, b);
-              // Contrast stretch: <55 -> pure background (0), >150 -> crisp foreground (255)
               var stretched = (peak - 52) * (255 / 108);
               if (stretched < 0) stretched = 0;
               if (stretched > 255) stretched = 255;
@@ -2612,47 +2610,80 @@
     return "";
   }
 
-  // Coordinate-based column clustering from Tesseract word bounding boxes
-  function extractColumnsFromOCR(ocrData, imgWidth) {
-    var words = (ocrData && Array.isArray(ocrData.words)) ? ocrData.words : [];
-    var tol = Math.max(24, imgWidth * 0.075);
+  function calcMedianGap(ys) {
+    if (!ys || ys.length < 2) return 60;
+    var gaps = [];
+    for (var i = 1; i < ys.length; i++) {
+      var g = ys[i] - ys[i - 1];
+      if (g > 10) gaps.push(g);
+    }
+    if (!gaps.length) return 60;
+    gaps.sort(function(a, b) { return a - b; });
+    return gaps[Math.floor(gaps.length / 2)];
+  }
 
-    // Find header X anchors ("Periode" and "Angka") if present
+  // Coordinate-based column clustering v2.4:
+  // 1) Cuts off top above header & bottom at/below Copyright footer
+  // 2) Rejects hyphenated date tokens (06-12-) so Tanggal NEVER becomes a 4D column
+  // 3) Locks column RIGHT AFTER Periode (and/or under "Angka" header), ignoring everything left of Periode
+  // 4) Trims stray bottom year/footer tokens using Periode row Y bounds & row-spacing consistency
+  function extractColumnsFromOCR(ocrData, imgWidth, imgHeight) {
+    var words = (ocrData && Array.isArray(ocrData.words)) ? ocrData.words : [];
+    var tol = Math.max(22, imgWidth * 0.068);
+
     var headerPeriodeX = null;
     var headerAngkaX = null;
     var tableMinY = 0;
+    var tableMaxY = imgHeight || 999999;
 
+    // Pass 1: Detect header anchors & footer copyright cutoff
     for (var i = 0; i < words.length; i++) {
-      var wt = String(words[i].text || "").trim().toLowerCase();
+      var wtRaw = String(words[i].text || "").trim();
+      var wt = wtRaw.toLowerCase().replace(/[^a-z0-9©]/g, "");
       var bb = words[i].bbox;
       if (!bb) continue;
       var cx = (bb.x0 + bb.x1) / 2;
+
+      // Footer cutoff (only consider words in lower 35% of image)
+      if (imgHeight && bb.y0 > imgHeight * 0.55) {
+        if (wt === "copyright" || wt === "reserved" || wt === "rights" || wtRaw.indexOf("©") !== -1) {
+          if (bb.y0 - 6 < tableMaxY) tableMaxY = bb.y0 - 6;
+          continue;
+        }
+      }
+
       if (wt === "periode" || wt === "period") {
         headerPeriodeX = cx;
         if (bb.y1 > tableMinY) tableMinY = bb.y1;
-      } else if (wt === "angka") {
-        // Keep the leftmost "Angka" header (that's Prize 1, before "Angka Keluar 2")
+      } else if (wt === "angka" || wt === "result") {
+        // Leftmost "Angka" is always Prize 1 (before "Angka Keluar 2")
         if (headerAngkaX === null || cx < headerAngkaX) {
           headerAngkaX = cx;
         }
         if (bb.y1 > tableMinY) tableMinY = bb.y1;
+      } else if (wt === "tanggal" || wt === "hari") {
+        if (bb.y1 > tableMinY) tableMinY = bb.y1;
       }
     }
 
-    // Collect all clean 4-digit tokens below header (ignore top status bar clock & copyright footer)
+    // Pass 2: Collect ONLY pure digit tokens inside [tableMinY, tableMaxY]
+    // Explicitly REJECT tokens containing '-', '/', ':', '.' (kills "06-12-", "06-12-2026", "23:54", "18.43")
     var tokens = [];
     for (var j = 0; j < words.length; j++) {
       var raw = String(words[j].text || "").trim();
-      var clean = raw.replace(/[^0-9]/g, "");
-      // Accept exact 4-digit numbers (and ignore date fragments like "06-12-2026" which have 8 digits)
-      if (!/^\d{4}$/.test(clean) || raw.length > 6) continue;
+      if (/[-/:.,]/.test(raw)) continue;
+      var m = raw.match(/^[\|\[\(\s]*(\d{3,5})[\|\]\)\s]*$/);
+      if (!m) continue;
+      var val = m[1];
       var b = words[j].bbox;
       if (!b) continue;
-      if (tableMinY > 0 && b.y0 < tableMinY - 10) continue;
-      tokens.push({ val: clean, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+      var cy = (b.y0 + b.y1) / 2;
+      if (tableMinY > 0 && b.y0 < tableMinY - 8) continue;
+      if (b.y1 > tableMaxY + 4) continue;
+      tokens.push({ val: val, is4D: val.length === 4, x: (b.x0 + b.x1) / 2, y: cy });
     }
 
-    // Cluster tokens into vertical columns by X center
+    // Pass 3: Cluster tokens into vertical columns by X center
     var clusters = [];
     tokens.sort(function(a, b) { return a.x - b.x; });
     tokens.forEach(function(tok) {
@@ -2669,69 +2700,130 @@
       }
     });
 
-    // Keep columns with >= 3 rows, sort items top-to-bottom
-    clusters = clusters.filter(function(c) { return c.items.length >= 3; });
-    clusters.sort(function(a, b) { return a.avgX - b.avgX; });
-
-    var cols = [];
-    var periodeIdx = -1;
+    // Normalize each cluster: sort top-to-bottom & deduplicate same Y row
+    var rawCols = [];
     clusters.forEach(function(c) {
       c.items.sort(function(a, b) { return a.y - b.y; });
-      // Deduplicate tokens on same Y line (within 12px)
-      var vals = [], lastY = -999;
+      var dedup = [], lastY = -999;
       c.items.forEach(function(it) {
         if (Math.abs(it.y - lastY) > 12) {
-          vals.push(it.val);
+          dedup.push(it);
           lastY = it.y;
         }
       });
-      if (vals.length < 3) return;
-      if (isYearColumn(vals)) return; // Discard year column (2026, 2026...)
-
-      var isPer = isSequentialPeriode(vals);
-      if (!isPer && headerPeriodeX !== null && Math.abs(c.avgX - headerPeriodeX) <= tol * 1.2) {
-        isPer = true;
-      }
-      cols.push({ avgX: c.avgX, values: vals.slice(0, 15), isPeriode: isPer, label: "" });
+      if (dedup.length < 3) return;
+      var valsAll = dedup.map(function(it){ return it.val; });
+      if (isYearColumn(valsAll)) return; // Discard year column (2026, 2026...)
+      rawCols.push({ avgX: c.avgX, items: dedup, valsAll: valsAll });
     });
+    rawCols.sort(function(a, b) { return a.avgX - b.avgX; });
 
-    // Assign human-friendly labels & pick the right Prize 1 column
-    for (var k = 0; k < cols.length; k++) {
-      if (cols[k].isPeriode && periodeIdx === -1) periodeIdx = k;
+    // Pass 4: Identify the Periode column anchor (by sequential numbers OR "Periode" header)
+    var periodeCol = null;
+    for (var k = 0; k < rawCols.length; k++) {
+      var col = rawCols[k];
+      var bySeq = isSequentialPeriode(col.valsAll);
+      var byHdr = (headerPeriodeX !== null && Math.abs(col.avgX - headerPeriodeX) <= tol * 1.25);
+      if (bySeq || byHdr) {
+        periodeCol = col;
+        break;
+      }
     }
 
-    var prizeNum = 1;
-    cols.forEach(function(col) {
-      if (col.isPeriode) {
-        col.label = "Periode (Dibuang)";
-      } else {
-        col.label = prizeNum === 1 ? "Angka / Prize 1" : ("Keluar " + prizeNum);
-        prizeNum++;
+    // Determine strict table row Y ceiling from Periode column (prevents stray bottom copyright year!)
+    var rowMaxY = tableMaxY;
+    var refRowGap = 60;
+    if (periodeCol) {
+      var pYs = periodeCol.items.map(function(it){ return it.y; });
+      refRowGap = calcMedianGap(pYs);
+      // Trim any stray item inside periodeCol itself that jumps > 1.65 * refRowGap
+      while (periodeCol.items.length > 3) {
+        var nP = periodeCol.items.length;
+        if ((periodeCol.items[nP - 1].y - periodeCol.items[nP - 2].y) > refRowGap * 1.65) {
+          periodeCol.items.pop();
+        } else {
+          break;
+        }
       }
+      var lastPY = periodeCol.items[periodeCol.items.length - 1].y;
+      rowMaxY = Math.min(rowMaxY, lastPY + refRowGap * 0.55);
+    }
+
+    // Pass 5: Build CLEAN result-only columns
+    // If Periode exists -> ONLY take columns strictly to the RIGHT of Periode!
+    var resultCols = [];
+    rawCols.forEach(function(col) {
+      if (periodeCol) {
+        if (col === periodeCol) return;
+        if (col.avgX <= periodeCol.avgX + tol * 0.35) return; // Discard everything LEFT of Periode (Tanggal, Tahun, etc.)
+      }
+
+      // Keep only pure 4-digit items within table Y bounds
+      var cleanItems = col.items.filter(function(it) {
+        return it.is4D && it.y <= rowMaxY;
+      });
+
+      // Also guard against a stray bottom item (e.g. copyright year "2026") separated by large vertical gap
+      if (cleanItems.length >= 4) {
+        var colGap = calcMedianGap(cleanItems.map(function(it){ return it.y; }));
+        while (cleanItems.length > 3) {
+          var lastIt = cleanItems[cleanItems.length - 1];
+          var prevIt = cleanItems[cleanItems.length - 2];
+          var gap = lastIt.y - prevIt.y;
+          var isStrayYear = (parseInt(lastIt.val, 10) >= 2014 && parseInt(lastIt.val, 10) <= 2035);
+          if (gap > colGap * 1.6 || (isStrayYear && gap > colGap * 1.25)) {
+            cleanItems.pop();
+          } else {
+            break;
+          }
+        }
+      }
+
+      if (cleanItems.length < 3) return;
+      var vals4 = cleanItems.map(function(it){ return it.val; });
+      if (isYearColumn(vals4) || isSequentialPeriode(vals4)) return;
+
+      resultCols.push({
+        avgX: col.avgX,
+        values: vals4.slice(0, 15),
+        isPeriode: false,
+        label: ""
+      });
     });
 
-    // Choose best index:
-    // 1) Immediately right of Periode column (and not Periode)
-    // 2) Closest non-periode column to "Angka" header X
-    // 3) First non-periode column
+    // Label clean result columns accurately (Prize 1, Keluar 2, Keluar 3...)
+    resultCols.forEach(function(col, idx) {
+      col.label = idx === 0 ? "Angka / Prize 1" : ("Keluar " + (idx + 1));
+    });
+
+    // Choose the exact target column following user's rule:
+    // 1) If Periode found -> FIRST column immediately after Periode (idx 0, which is also under "Angka")
+    // 2) Else if "Angka"/"Result" header found -> column closest to headerAngkaX
+    // 3) Else if multiple columns without Periode -> rightmost/last column (bagian belakang)
     var chosenIdx = -1;
-    if (periodeIdx !== -1 && periodeIdx + 1 < cols.length && !cols[periodeIdx + 1].isPeriode) {
-      chosenIdx = periodeIdx + 1;
-    }
-    if (chosenIdx === -1 && headerAngkaX !== null) {
-      var bestD = tol * 1.6;
-      for (var m = 0; m < cols.length; m++) {
-        if (cols[m].isPeriode) continue;
-        var dd = Math.abs(cols[m].avgX - headerAngkaX);
-        if (dd < bestD) { bestD = dd; chosenIdx = m; }
+    if (resultCols.length === 1) {
+      chosenIdx = 0;
+    } else if (resultCols.length > 1) {
+      if (periodeCol) {
+        chosenIdx = 0; // Right after Periode = Angka (Prize 1)
+      } else if (headerAngkaX !== null) {
+        var bestD = tol * 2;
+        for (var m = 0; m < resultCols.length; m++) {
+          var dd = Math.abs(resultCols[m].avgX - headerAngkaX);
+          if (dd < bestD) { bestD = dd; chosenIdx = m; }
+        }
+        if (chosenIdx === -1) chosenIdx = 0;
+      } else {
+        chosenIdx = resultCols.length - 1; // Single-row rightmost column fallback
       }
     }
-    if (chosenIdx === -1) {
-      for (var n = 0; n < cols.length; n++) {
-        if (!cols[n].isPeriode) { chosenIdx = n; break; }
-      }
-    }
-    return { cols: cols, chosenIdx: chosenIdx };
+
+    return {
+      cols: resultCols,
+      chosenIdx: chosenIdx,
+      hasPeriode: !!periodeCol,
+      periodeRange: periodeCol ? (periodeCol.valsAll[0] + "–" + periodeCol.valsAll[periodeCol.valsAll.length - 1]) : ""
+    };
   }
 
   function clean4D(x) {
@@ -2759,12 +2851,13 @@
           "Kamu membaca screenshot tabel History Nomor togel. Baca tabel baris demi baris dari ATAS (tanggal terbaru) ke BAWAH (tanggal terlama).\n" +
           "ATURAN SANGAT PENTING:\n" +
           "1. Ambil nama pasaran dari judul (misal 'History Nomor MONGOLIA' -> 'MONGOLIA', 'History Nomor TAIWAN LOTTO' -> 'TAIWAN LOTTO').\n" +
-          "2. Pisahkan kolom secara ketat pada tiap baris:\n" +
-          "   - periode: angka pada kolom 'Periode' (biasanya berurutan turun seperti 1958, 1957, 1956 atau 1259, 1258, 1257). JANGAN masukkan nomor periode ke field 'angka'.\n" +
-          "   - angka: HANYA angka 4 digit pada kolom 'Angka' (Prize 1, tepat di sebelah kanan kolom Periode). JANGAN ambil dari kolom 'Angka Keluar 2' atau 'Angka Keluar 3'.\n" +
-          "   - keluar2: angka 4 digit dari kolom 'Angka Keluar 2' jika tabel punya kolom tersebut, jika tidak ada isi string kosong \"\".\n" +
+          "2. ABAIKAN teks footer di bawah tabel seperti '© Copyright 2014 - 2026 . All Rights Reserved.' — JANGAN pernah memasukkan tahun 2014 atau 2026 sebagai baris hasil!\n" +
+          "3. Pisahkan kolom secara ketat pada tiap baris tabel:\n" +
+          "   - periode: angka pada kolom 'Periode' (biasanya berurutan turun seperti 1958, 1957 atau 1259, 1258). JANGAN masukkan nomor periode ke field 'angka'.\n" +
+          "   - angka: HANYA angka 4 digit pada kolom tepat setelah Periode / kolom 'Angka' (Prize 1). JANGAN ambil dari kolom Tanggal, Periode, 'Angka Keluar 2', atau 'Angka Keluar 3'.\n" +
+          "   - keluar2: angka 4 digit dari kolom 'Angka Keluar 2' jika ada, jika tidak ada isi \"\".\n" +
           "   - keluar3: angka 4 digit dari kolom 'Angka Keluar 3' jika ada, jika tidak ada isi \"\".\n" +
-          "3. Pertahankan angka 0 di depan (contoh '0763', '0647').\n" +
+          "4. Pertahankan angka 0 di depan (contoh '0763', '0647').\n" +
           "Balas HANYA JSON valid: {\"pasaran\":\"NAMA\",\"rows\":[{\"periode\":\"1259\",\"angka\":\"8007\",\"keluar2\":\"0647\",\"keluar3\":\"6296\"}]}";
 
         var resp = await fetch(endpoint, {
@@ -2804,18 +2897,16 @@
             if (p3) colP3.push(p3);
           });
 
-          // Fallback if legacy "results" array was returned
           if (!colP1.length && Array.isArray(parsed.results)) {
             colP1 = parsed.results.map(clean4D).filter(Boolean);
           }
 
           if (colP1.length) {
             var builtCols = [];
-            if (colP1.length) builtCols.push({ label: "Angka / Prize 1", values: colP1, isPeriode: isSequentialPeriode(colP1) });
+            builtCols.push({ label: "Angka / Prize 1", values: colP1, isPeriode: isSequentialPeriode(colP1) });
             if (colP2.length >= 3) builtCols.push({ label: "Keluar 2", values: colP2, isPeriode: isSequentialPeriode(colP2) });
             if (colP3.length >= 3) builtCols.push({ label: "Keluar 3", values: colP3, isPeriode: isSequentialPeriode(colP3) });
 
-            // Safety guard: if colP1 accidentally captured sequential Periode while colP2 is real results, auto-switch!
             var pick = 0;
             if (builtCols[0].isPeriode && builtCols.length > 1 && !builtCols[1].isPeriode) {
               pick = 1;
@@ -2828,24 +2919,24 @@
             onResultsUpdated();
 
             var skippedNote = [];
-            if (colPer.length) skippedNote.push("Periode " + colPer[0] + "…" + colPer[colPer.length - 1]);
+            if (colPer.length) skippedNote.push("Periode " + colPer[0] + "–" + colPer[colPer.length - 1]);
             if (colP2.length) skippedNote.push("Keluar 2");
             if (colP3.length) skippedNote.push("Keluar 3");
-            st.textContent = "✅ AI Vision (" + (state.pasaran || "Pasaran") + "): " + state.results.length + " result diambil dari kolom Angka (Prize 1)" +
-              (skippedNote.length ? " — " + skippedNote.join(" & ") + " otomatis diabaikan." : ".");
+            st.textContent = "✅ AI Vision (" + (state.pasaran || "Pasaran") + "): " + state.results.length + " result dari kolom Angka (Prize 1)" +
+              (skippedNote.length ? " • " + skippedNote.join(" & ") + " diabaikan." : ".");
             showToast("Scan AI sukses: " + state.results.length + " result (Prize 1)");
             return;
           }
         }
       }
 
-      // Free Browser OCR (Upgraded with Dark-Mode MaxRGB Canvas Preprocessing + X/Y Column Clustering)
+      // Free Browser OCR v2.4 (Dark-Mode MaxRGB + Lock Column After Periode + Footer Cutoff)
       st.textContent = "🎨 Mempertajam teks oranye/gelap untuk OCR...";
       var prep = await preprocessImageForOCR(file);
 
       st.textContent = "🔍 Memuat mesin OCR gratis (Tesseract.js)...";
       var T = await loadTesseract();
-      st.textContent = "🔍 Membaca struktur kolom tabel (±5–10 detik)...";
+      st.textContent = "🔍 Mengunci kolom setelah Periode (±5–10 detik)...";
       var out = await T.recognize(prep.dataUrl, "eng");
       var text = (out && out.data && out.data.text) ? out.data.text : "";
 
@@ -2855,7 +2946,7 @@
         $("inpPasaran").value = detectedPas;
       }
 
-      var colInfo = extractColumnsFromOCR(out.data, prep.width);
+      var colInfo = extractColumnsFromOCR(out.data, prep.width, prep.height);
       if (colInfo.cols.length && colInfo.chosenIdx !== -1) {
         state.scannedCols = colInfo.cols;
         state.activeScanColIdx = colInfo.chosenIdx;
@@ -2863,14 +2954,17 @@
         renderScanColsBar();
         onResultsUpdated();
 
-        var ignored = colInfo.cols.filter(function(c, idx){ return idx !== colInfo.chosenIdx; }).map(function(c){ return c.label; });
-        st.textContent = "✅ OCR Kolom (" + (detectedPas || "Tabel") + "): " + state.results.length + " result dari [" + colInfo.cols[colInfo.chosenIdx].label + "]" +
-          (ignored.length ? " • Kolom lain (" + ignored.join(", ") + ") dipisahkan." : ".");
-        showToast("OCR selesai: " + state.results.length + " result");
+        var chosen = colInfo.cols[colInfo.chosenIdx];
+        var extraCols = colInfo.cols.filter(function(c, idx){ return idx !== colInfo.chosenIdx; }).map(function(c){ return c.label; });
+        var noteParts = [];
+        if (colInfo.hasPeriode) noteParts.push("setelah Periode " + colInfo.periodeRange);
+        if (extraCols.length) noteParts.push(extraCols.join(" & ") + " dipisahkan");
+        st.textContent = "✅ Scan Sukses (" + (detectedPas || "Tabel") + "): " + state.results.length + " result [" + chosen.label + "]" +
+          (noteParts.length ? " • " + noteParts.join(" • ") : ".");
+        showToast("Scan sukses: " + state.results.length + " result (" + chosen.label + ")");
         return;
       }
 
-      // Secondary fallback: line-based parser with anti-periode guard
       var nums = parseResultsFromText(text);
       if (!nums.length) {
         st.textContent = "⚠️ Tidak menemukan angka 4D yang jelas. Coba tempel teks atau pasang Gemini API Key gratis di ⚙️ Scan AI.";
