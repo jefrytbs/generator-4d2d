@@ -33,6 +33,9 @@
     --blue: #3b82f6;
     --blue-soft: rgba(59, 130, 246, 0.15);
     --blue-border: rgba(59, 130, 246, 0.45);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.15);
+    --purple-border: rgba(168, 85, 247, 0.45);
     --radius: 16px;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   }
@@ -95,6 +98,12 @@
     background: var(--green-soft); color: #6ee7b7; border: 1px solid var(--green-border);
     letter-spacing: 0.4px;
   }
+  .save-pill {
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .save-pill.saved { background: var(--green-soft); color: #6ee7b7; border-color: var(--green-border); }
   .brand .tagline { font-size: 11.5px; color: var(--muted); display: block; margin-top: 3px; }
 
   /* Buttons */
@@ -113,6 +122,7 @@
   .btn-amber { background: var(--amber); color: #1c1917; border-color: var(--amber); font-weight: 800; }
   .btn-red { background: var(--red-soft); color: #fca5a5; border-color: var(--red-border); }
   .btn-blue { background: var(--blue-soft); color: #93c5fd; border-color: var(--blue-border); }
+  .btn-purple { background: var(--purple-soft); color: #d8b4fe; border-color: var(--purple-border); }
   .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
   .btn-sm { padding: 7px 12px; min-height: 34px; font-size: 12.5px; border-radius: 9px; }
   .btn-xs { padding: 5px 9px; min-height: 29px; font-size: 11.5px; border-radius: 8px; }
@@ -135,6 +145,26 @@
     .grid10 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+
+  /* Archive / Live Draw Checker Card */
+  .arc-card {
+    background: linear-gradient(180deg, rgba(168,85,247,0.08) 0%, var(--card) 100%);
+    border: 1px solid var(--purple-border);
+  }
+  .arc-item {
+    background: var(--card3); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .arc-item.hit-4d { border-color: var(--green); background: rgba(16,185,129,0.1); }
+  .arc-item.hit-2d { border-color: var(--amber); background: rgba(245,158,11,0.09); }
+  .arc-item.hit-miss { border-color: rgba(239,68,68,0.4); opacity: 0.85; }
+  .arc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .arc-name { font-weight: 900; font-size: 13.5px; color: #f8fafc; }
+  .arc-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .arc-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .arc-badge.ok4 { background: var(--green); color: #052e16; }
+  .arc-badge.ok2 { background: var(--amber); color: #1c1917; }
+  .arc-badge.miss { background: var(--red-soft); color: #fca5a5; border: 1px solid var(--red-border); }
 
   /* Dropzone */
   .dropzone {
@@ -262,7 +292,7 @@
   .seg button.active-red { background: var(--red-soft); border-color: var(--red); color: #fca5a5; }
   .seg button.active-amber { background: var(--amber-soft); border-color: var(--amber); color: #fcd34d; }
 
-  /* ====== UPGRADED OUTPUT HERO & PREVIEW ====== */
+  /* Output Hero & Preview */
   .out-hero {
     display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(15,23,42,0.5) 100%);
@@ -282,27 +312,21 @@
   }
   .pct-pill.amber { background: rgba(245,158,11,0.2); color: #fde68a; }
 
-  /* Stats Breakdown Table with Visual Bars */
+  /* Stats Breakdown Table */
   .stat-row {
     display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;
     padding: 7px 0; border-bottom: 1px solid rgba(35, 48, 74, 0.7); font-size: 12.5px;
   }
   .stat-row:last-child { border-bottom: none; padding-bottom: 2px; }
-  .stat-bar-track {
-    height: 4px; background: #090d16; border-radius: 999px; overflow: hidden; margin-top: 4px;
-  }
+  .stat-bar-track { height: 4px; background: #090d16; border-radius: 999px; overflow: hidden; margin-top: 4px; }
   .stat-bar-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); border-radius: 999px; }
   .stat-vals { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat-cut { color: #fca5a5; font-weight: 800; }
   .stat-rem { color: var(--dim); font-size: 11.5px; margin-left: 6px; }
 
-  /* Preview Grid & Clean Wrapped Text (NEVER splits numbers mid-digit!) */
-  .preview-shell {
-    background: var(--card3); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-  }
-  .num-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px;
-  }
+  /* Preview Grid & Clean Wrapped Text */
+  .preview-shell { background: var(--card3); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
   .num-grid.g2d { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   .n-chip {
     background: #141d31; border: 1px solid #243250; border-radius: 8px;
@@ -328,14 +352,11 @@
   .out-raw .sep { color: #475569; padding: 0 2px; }
   .out-raw.raw2d { color: #fde68a; font-size: 13.5px; }
 
-  /* Rule chip list */
   .rule-item {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: var(--card3); border: 1px solid rgba(239,68,68,0.35); border-radius: 9px;
     padding: 7px 10px; font-size: 12px; margin-top: 6px;
   }
-
-  /* Alert Banner */
   .alert-warn {
     background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber-border);
     color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; margin-top: 8px;
@@ -374,6 +395,20 @@
   .pola-opt .badges { display: flex; gap: 3px; flex-wrap: wrap; }
   .est-tag { font-size: 10.5px; color: #fcd34d; font-weight: 700; }
 
+  
+  .scan-cols-bar {
+    margin-top: 10px; padding: 9px 10px; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+    text-align: left; display: none;
+  }
+  .scan-cols-bar.show { display: block; }
+  .periode-warn {
+    margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+    background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.65);
+    color: #fecaca; font-size: 12px; font-weight: 700; display: none;
+  }
+  .periode-warn.show { display: block; }
+
   .hidden { display: none !important; }
   .mt8 { margin-top: 8px; }
   .mt12 { margin-top: 12px; }
@@ -388,11 +423,41 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.1</span></h1>
-      <span class="tagline">4D Revisi Terakhir &bull; 2D Reguler &bull; Custom Filter Lengkap</span>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.3</span></h1>
+      <span class="tagline">Scan Anti-Salah Kolom &bull; Auto-Save &bull; Arsip Live Draw &bull; 4D &amp; 2D</span>
     </div>
     <div class="row">
+      <span class="save-pill saved" id="saveBadge">💾 Auto-Save Aktif</span>
       <button type="button" class="btn-sm" id="btnOpenSettings">⚙️ Scan AI</button>
+    </div>
+  </div>
+
+  <!-- ARSIP GENERATE & CEK LIVE DRAW -->
+  <div class="card arc-card">
+    <div class="hdr" style="margin-bottom:8px;">
+      <div>
+        <h2 class="title">📌 Arsip Generate &amp; Cek Live Draw (<span id="arcCount">0</span>)</h2>
+        <p class="sub">Simpan hasil racikan tiap pasaran di sini. Aman walau browser ditutup / ditinggal — saat Live Draw tinggal ketik angkanya!</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-xs btn-purple" id="btnSaveArchiveTop">💾 Simpan Generate Ini</button>
+        <button type="button" class="btn-xs" id="btnToggleArchive">Buka ▼</button>
+      </div>
+    </div>
+
+    <div id="archiveBody" class="hidden">
+      <!-- Live Draw Quick Checker across all archives + current -->
+      <div class="card-sub">
+        <span class="lbl" style="color:#d8b4fe;">🔴 Cek Angka Live Draw (Cek Sekaligus ke Racikan Aktif &amp; Semua Arsip)</span>
+        <div class="row">
+          <input type="text" id="inpLiveDraw" maxlength="4" placeholder="Ketik angka keluar (4D misal 6757, atau 2D misal 57)" style="flex:1;" />
+          <button type="button" class="btn-sm btn-purple" id="btnCheckLive">🔍 Cek Poin</button>
+          <button type="button" class="btn-sm btn-ghost" id="btnClearLive">Reset</button>
+        </div>
+        <div id="liveCurrentResult" class="mt8" style="font-size:12.5px;"></div>
+      </div>
+
+      <div id="archiveList" class="mt12" style="display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </div>
 
@@ -401,14 +466,14 @@
     <div class="hdr">
       <div>
         <h2 class="title">📥 Input Data Result (4D &amp; 2D)</h2>
-        <p class="sub">Upload screenshot tabel history atau tempel 10 result terbaru sekaligus.</p>
+        <p class="sub">Semua perubahan otomatis tersimpan di HP Anda (tidak akan kembali ke contoh saat reload).</p>
       </div>
       <button type="button" class="btn-xs btn-ghost" id="btnLoadSample">Muat Contoh</button>
     </div>
 
     <div style="margin-bottom:10px;">
       <span class="lbl">Nama Pasaran</span>
-      <input type="text" id="inpPasaran" value="MAGNUM CAMBODIA" placeholder="Contoh: CHINA / HK / SGP / SDY" />
+      <input type="text" id="inpPasaran" value="" placeholder="Contoh: CHINA / HK / SGP / SDY" />
     </div>
 
     <div class="dropzone" id="dropzone">
@@ -419,6 +484,10 @@
         <input type="file" id="inpFileImg" accept="image/*" class="hidden" />
       </div>
       <div class="scan-status" id="scanStatus">⏳ Memproses gambar...</div>
+      <div class="scan-cols-bar" id="scanColsBar">
+        <div class="lbl" style="margin-bottom:5px; color:#93c5fd;" id="scanColsTitle">Kolom Terdeteksi (Ketuk jika ingin ganti kolom):</div>
+        <div class="row" id="scanColsBtns"></div>
+      </div>
     </div>
 
     <div class="mt12">
@@ -441,6 +510,7 @@
           <button type="button" class="btn-xs btn-red" id="btnClearRes">Hapus Semua</button>
         </div>
       </div>
+      <div class="periode-warn" id="periodeWarn">⚠️ Hati-hati! Angka di bawah berurutan seperti nomor <b>Periode</b> (selisih ±1). Pastikan yang masuk adalah kolom <b>Angka (Prize 1)</b>!</div>
       <div class="chips" id="resChips"></div>
     </div>
   </div>
@@ -513,7 +583,6 @@
   <!-- ========================================================= -->
   <div id="panel4D" style="display:flex; flex-direction:column; gap:16px;">
 
-    <!-- Saklar Rumus Inti Murni 4D -->
     <div class="card">
       <div class="hdr">
         <div class="row" style="align-items:center; gap:10px;">
@@ -539,7 +608,6 @@
       </div>
     </div>
 
-    <!-- Filter Custom 4D Tabs -->
     <div class="card">
       <div class="hdr" style="margin-bottom:8px;">
         <h2 class="title">🛠️ Filter Custom 4D</h2>
@@ -555,7 +623,6 @@
         <button type="button" class="tab-btn" data-tab4d="shio">🐉 Shio &amp; Biji</button>
       </div>
 
-      <!-- TAB 4D: ANGKA -->
       <div class="tab-pane-4d mt12" id="pane4d-angka">
         <div class="card-sub">
           <div class="hdr" style="margin-bottom:8px;">
@@ -571,7 +638,6 @@
         </div>
       </div>
 
-      <!-- TAB 4D: KEMBAR -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-kembar">
         <div class="card-sub">
           <div style="font-weight:800; margin-bottom:2px;">👯 Pengaturan Hapus Kembar Custom 4D</div>
@@ -598,7 +664,6 @@
         </div>
       </div>
 
-      <!-- TAB 4D: BBFS -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-bbfs">
         <div class="card-sub">
           <div style="font-weight:800; margin-bottom:4px;">🎯 Filter BBFS (Bolak-Balik Full Set) 4D</div>
@@ -658,7 +723,6 @@
         </div>
       </div>
 
-      <!-- TAB 4D: POLA TABEL -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-pola">
         <div class="card-sub">
           <div class="hdr" style="margin-bottom:8px;">
@@ -672,7 +736,6 @@
         </div>
       </div>
 
-      <!-- TAB 4D: KOMBINASI -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-kombinasi">
         <div class="card-sub">
           <div style="font-weight:800; margin-bottom:4px;">🧩 Pembuat Aturan Buang Urutan &amp; Kombinasi</div>
@@ -692,7 +755,6 @@
         </div>
       </div>
 
-      <!-- TAB 4D: SHIO & BIJI -->
       <div class="tab-pane-4d mt12 hidden" id="pane4d-shio">
         <div class="card-sub">
           <div class="hdr" style="margin-bottom:8px;">
@@ -723,7 +785,7 @@
       </div>
     </div>
 
-    <!-- OUTPUT 4D (UPGRADED CLEAN LOOK) -->
+    <!-- OUTPUT 4D -->
     <div class="card">
       <div class="out-hero">
         <div>
@@ -736,12 +798,12 @@
           <div class="sub" id="out4DMeta">Tereliminasi: 0 &bull; Waktu: 0ms</div>
         </div>
         <div class="row">
+          <button type="button" class="btn-purple btn-sm" id="btnSaveArchive4D">💾 Simpan Arsip</button>
           <button type="button" class="btn-blue btn-sm" id="btnCopy4D">📋 Salin (*)</button>
           <button type="button" class="btn-green btn-sm" id="btnDl4D">⬇️ Unduh .TXT</button>
         </div>
       </div>
 
-      <!-- Ringkasan eliminasi rapi dengan bar visual -->
       <div class="card-sub mt12">
         <div class="hdr" style="margin-bottom:6px;">
           <span class="lbl" style="margin:0; color:#cbd5e1;">📊 Ringkasan Eliminasi 4D (dari 10.000 line)</span>
@@ -750,7 +812,6 @@
         <div id="stats4DBox"></div>
       </div>
 
-      <!-- Cek Nomor 4D -->
       <div class="mt12">
         <span class="lbl">🔍 Cek Status Nomor 4D</span>
         <div class="row">
@@ -760,7 +821,6 @@
         <div id="resCheck4D" class="mt8" style="font-size:12.5px;"></div>
       </div>
 
-      <!-- Pratinjau Output 4D (Grid Rapi vs Teks anti-kepotong) -->
       <div class="mt12">
         <div class="hdr" style="margin-bottom:8px;">
           <span class="lbl" style="margin:0;">Pratinjau Output 4D</span>
@@ -779,7 +839,6 @@
   <!-- ========================================================= -->
   <div id="panel2D" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
 
-    <!-- Saklar Algoritma 2D Reguler -->
     <div class="card">
       <div class="hdr">
         <div class="row" style="align-items:center; gap:10px;">
@@ -813,7 +872,6 @@
       </div>
     </div>
 
-    <!-- Filter Custom 2D -->
     <div class="card">
       <div class="hdr" style="margin-bottom:8px;">
         <h2 class="title">🛠️ Filter Custom 2D</h2>
@@ -868,7 +926,7 @@
       </div>
     </div>
 
-    <!-- OUTPUT 2D (UPGRADED CLEAN LOOK) -->
+    <!-- OUTPUT 2D -->
     <div class="card">
       <div class="out-hero amber-hero">
         <div>
@@ -881,6 +939,7 @@
           <div class="sub" id="out2DMeta">Tereliminasi: 0 dari 100 line</div>
         </div>
         <div class="row">
+          <button type="button" class="btn-purple btn-sm" id="btnSaveArchive2D">💾 Simpan Arsip</button>
           <button type="button" class="btn-blue btn-sm" id="btnCopy2D">📋 Salin (*)</button>
           <button type="button" class="btn-amber btn-sm" id="btnDl2D">⬇️ Unduh .TXT</button>
         </div>
@@ -986,6 +1045,10 @@
 (function() {
   "use strict";
 
+  var STORAGE_KEY = "rumus_inti_pro_state_v22";
+  var ARCHIVE_KEY = "rumus_inti_pro_archive_v22";
+  var MAX_ARCHIVES = 15;
+
   // =========================================================
   // 1. CORE FORMULAS (EXACT MATCH WITH USER'S PYTHON SCRIPTS)
   // =========================================================
@@ -1063,7 +1126,7 @@
   }
 
   // =========================================================
-  // 2. STATE
+  // 2. STATE + LOCALSTORAGE AUTO-SAVE & ARCHIVES
   // =========================================================
   var DEFAULT_RESULTS = ["6757","5538","2246","5542","0709","3061","0287","4252","1033","6441"];
   var todayLastDigit = new Date().getDate() % 10;
@@ -1076,8 +1139,9 @@
     tab2D: "angka",
     polaTblOpen: true,
     stats4DOpen: true,
-    view4D: "grid", // "grid" | "raw"
-    view2D: "grid", // "grid" | "raw"
+    archiveOpen: false,
+    view4D: "grid",
+    view2D: "grid",
 
     rumus4DOn: true,
     stages4D: {
@@ -1118,8 +1182,216 @@
     valid4D: [],
     stats4D: {},
     valid2D: [],
-    stats2D: {}
+    stats2D: {},
+    liveQuery: "",
+    scannedCols: [],
+    activeScanColIdx: -1
   };
+
+  var archives = [];
+  var isHydrating = false;
+
+  function serializeState() {
+    return {
+      pasaran: state.pasaran,
+      results: state.results.slice(),
+      mode: state.mode,
+      tab4D: state.tab4D,
+      tab2D: state.tab2D,
+      polaTblOpen: state.polaTblOpen,
+      stats4DOpen: state.stats4DOpen,
+      view4D: state.view4D,
+      view2D: state.view2D,
+
+      rumus4DOn: state.rumus4DOn,
+      stages4D: Object.assign({}, state.stages4D),
+      banAs: Array.from(state.banAs),
+      banKop: Array.from(state.banKop),
+      banKep: Array.from(state.banKep),
+      banEkor: Array.from(state.banEkor),
+      banAll: Array.from(state.banAll),
+      mustHave: Array.from(state.mustHave),
+      twin4D: Object.assign({}, state.twin4D),
+      bbfs4D: {
+        mode: state.bbfs4D.mode,
+        digits: Array.from(state.bbfs4D.digits),
+        twinCond: state.bbfs4D.twinCond,
+        scope: state.bbfs4D.scope,
+        extraRules: state.bbfs4D.extraRules.map(function(r) {
+          return { digits: Array.from(r.digits), twinCond: r.twinCond, scope: r.scope, label: r.label };
+        })
+      },
+      colBan: Object.assign({}, state.colBan),
+      customRules: state.customRules.slice(),
+      banShioFront: Array.from(state.banShioFront),
+      banShioBack: Array.from(state.banShioBack),
+      banBijiD: Array.from(state.banBijiD),
+      banBijiT: Array.from(state.banBijiT),
+      banBijiB: Array.from(state.banBijiB),
+
+      rumus2DOn: state.rumus2DOn,
+      zonkEkor: state.zonkEkor,
+      stages2D: Object.assign({}, state.stages2D),
+      order2D: state.order2D,
+      shuffleSalt: state.shuffleSalt,
+      banKep2D: Array.from(state.banKep2D),
+      banEkor2D: Array.from(state.banEkor2D),
+      banAll2D: Array.from(state.banAll2D),
+      must2D: Array.from(state.must2D),
+      bbfs2D: {
+        mode: state.bbfs2D.mode,
+        digits: Array.from(state.bbfs2D.digits),
+        twinCond: state.bbfs2D.twinCond
+      },
+      ban2DPola: {
+        bk: Array.from(state.ban2DPola.bk),
+        gg: Array.from(state.ban2DPola.gg),
+        kk: Array.from(state.ban2DPola.kk),
+        thtp: Array.from(state.ban2DPola.thtp),
+        hmsl: Array.from(state.ban2DPola.hmsl),
+        shio: Array.from(state.ban2DPola.shio),
+        jml: Array.from(state.ban2DPola.jml)
+      }
+    };
+  }
+
+  function hydrateState(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    isHydrating = true;
+    try {
+      if (typeof obj.pasaran === "string") state.pasaran = obj.pasaran;
+      if (Array.isArray(obj.results)) state.results = obj.results.map(function(x){ return String(x).replace(/\D/g,"").padStart(4,"0").slice(-4); });
+      if (obj.mode === "4D" || obj.mode === "2D") state.mode = obj.mode;
+      if (typeof obj.tab4D === "string") state.tab4D = obj.tab4D;
+      if (typeof obj.tab2D === "string") state.tab2D = obj.tab2D;
+      if (typeof obj.polaTblOpen === "boolean") state.polaTblOpen = obj.polaTblOpen;
+      if (typeof obj.stats4DOpen === "boolean") state.stats4DOpen = obj.stats4DOpen;
+      if (obj.view4D === "grid" || obj.view4D === "raw") state.view4D = obj.view4D;
+      if (obj.view2D === "grid" || obj.view2D === "raw") state.view2D = obj.view2D;
+
+      if (typeof obj.rumus4DOn === "boolean") state.rumus4DOn = obj.rumus4DOn;
+      if (obj.stages4D) Object.assign(state.stages4D, obj.stages4D);
+      ["banAs","banKop","banKep","banEkor","banAll","mustHave","banBijiD","banBijiT","banBijiB","banKep2D","banEkor2D","banAll2D","must2D"].forEach(function(k) {
+        if (Array.isArray(obj[k])) state[k] = new Set(obj[k].map(Number));
+      });
+      if (Array.isArray(obj.banShioFront)) state.banShioFront = new Set(obj.banShioFront);
+      if (Array.isArray(obj.banShioBack)) state.banShioBack = new Set(obj.banShioBack);
+      if (obj.twin4D) Object.assign(state.twin4D, obj.twin4D);
+
+      if (obj.bbfs4D) {
+        state.bbfs4D = {
+          mode: obj.bbfs4D.mode || "off",
+          digits: new Set((obj.bbfs4D.digits || []).map(Number)),
+          twinCond: obj.bbfs4D.twinCond || "no_twin",
+          scope: obj.bbfs4D.scope || "4d",
+          extraRules: (obj.bbfs4D.extraRules || []).map(function(r) {
+            return { digits: new Set((r.digits || []).map(Number)), twinCond: r.twinCond || "no_twin", scope: r.scope || "4d", label: r.label || "BBFS" };
+          })
+        };
+      }
+      state.colBan = (obj.colBan && typeof obj.colBan === "object") ? Object.assign({}, obj.colBan) : {};
+      state.customRules = Array.isArray(obj.customRules) ? obj.customRules.slice() : [];
+
+      if (typeof obj.rumus2DOn === "boolean") state.rumus2DOn = obj.rumus2DOn;
+      if (obj.zonkEkor === null || typeof obj.zonkEkor === "number") state.zonkEkor = obj.zonkEkor;
+      if (obj.stages2D) Object.assign(state.stages2D, obj.stages2D);
+      if (obj.order2D === "shuffle" || obj.order2D === "sort") state.order2D = obj.order2D;
+      if (typeof obj.shuffleSalt === "number") state.shuffleSalt = obj.shuffleSalt;
+
+      if (obj.bbfs2D) {
+        state.bbfs2D = {
+          mode: obj.bbfs2D.mode || "off",
+          digits: new Set((obj.bbfs2D.digits || []).map(Number)),
+          twinCond: obj.bbfs2D.twinCond || "no_twin"
+        };
+      }
+      if (obj.ban2DPola) {
+        state.ban2DPola = {
+          bk: new Set(obj.ban2DPola.bk || []),
+          gg: new Set(obj.ban2DPola.gg || []),
+          kk: new Set(obj.ban2DPola.kk || []),
+          thtp: new Set(obj.ban2DPola.thtp || []),
+          hmsl: new Set(obj.ban2DPola.hmsl || []),
+          shio: new Set(obj.ban2DPola.shio || []),
+          jml: new Set((obj.ban2DPola.jml || []).map(Number))
+        };
+      }
+      return true;
+    } catch (e) {
+      console.error("hydrateState error:", e);
+      return false;
+    } finally {
+      isHydrating = false;
+    }
+  }
+
+  var saveBadgeTimer = null;
+  function saveState() {
+    if (isHydrating) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
+      var badge = $("saveBadge");
+      if (badge) {
+        badge.textContent = "✓ Tersimpan";
+        badge.className = "save-pill saved";
+        clearTimeout(saveBadgeTimer);
+        saveBadgeTimer = setTimeout(function() {
+          badge.textContent = "💾 Auto-Save Aktif";
+        }, 1400);
+      }
+    } catch (e) {
+      console.warn("Auto-save gagal:", e);
+    }
+  }
+
+  function loadStateFromStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      return hydrateState(JSON.parse(raw));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function loadArchives() {
+    try {
+      var raw = localStorage.getItem(ARCHIVE_KEY);
+      archives = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(archives)) archives = [];
+    } catch (e) {
+      archives = [];
+    }
+  }
+
+  function saveArchives() {
+    try {
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archives));
+    } catch (e) {
+      showToast("Memori browser penuh — hapus beberapa arsip lama", "warn");
+    }
+  }
+
+  function saveCurrentToArchive() {
+    var nowStr = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    var item = {
+      id: "arc_" + Date.now(),
+      pasaran: (state.pasaran || "PASARAN").trim().toUpperCase(),
+      savedAt: nowStr,
+      latest: state.results[0] || "-",
+      count4D: state.valid4D.length,
+      count2D: state.valid2D.length,
+      lines4D: state.valid4D.join("*"),
+      lines2D: state.valid2D.join("*"),
+      snapshotState: serializeState()
+    };
+    archives.unshift(item);
+    if (archives.length > MAX_ARCHIVES) archives = archives.slice(0, MAX_ARCHIVES);
+    saveArchives();
+    state.archiveOpen = true;
+    renderArchiveSection();
+    showToast("Disimpan ke Arsip: " + item.pasaran + " (" + fmtNum(item.count4D) + " line 4D)");
+  }
 
   // =========================================================
   // 3. HELPERS
@@ -1133,7 +1405,7 @@
     el.textContent = msg;
     el.className = "show" + (type ? " " + type : "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function() { el.className = ""; }, 2300);
+    toastTimer = setTimeout(function() { el.className = ""; }, 2400);
   }
 
   function downloadTxt(filename, content) {
@@ -1363,7 +1635,7 @@
     };
   }
 
-  function renderRawTokens(arr, is2d) {
+  function renderRawTokens(arr) {
     return arr.map(function(n, idx) {
       return "<span class='tok'>" + n + (idx < arr.length - 1 ? "<span class='sep'>*</span>" : "") + "</span>";
     }).join("");
@@ -1398,14 +1670,14 @@
       }
     } else {
       if (!isTrunc) {
-        box.innerHTML = "<div class='out-raw'>" + renderRawTokens(valid, false) + "</div>";
+        box.innerHTML = "<div class='out-raw'>" + renderRawTokens(valid) + "</div>";
       } else {
         box.innerHTML =
           "<div class='preview-section-lbl'><span>40 Line Awal (Pemisah *)</span></div>" +
-          "<div class='out-raw'>" + renderRawTokens(head, false) + "</div>" +
+          "<div class='out-raw'>" + renderRawTokens(head) + "</div>" +
           "<div class='preview-divider'>⋯ " + fmtNum(hiddenCount) + " line lainnya — tekan <b>Salin (*)</b> atau <b>Unduh .TXT</b> untuk seluruh " + fmtNum(valid.length) + " line ⋯</div>" +
           "<div class='preview-section-lbl'><span>40 Line Akhir (Pemisah *)</span></div>" +
-          "<div class='out-raw'>" + renderRawTokens(tail, false) + "</div>";
+          "<div class='out-raw'>" + renderRawTokens(tail) + "</div>";
       }
     }
   }
@@ -1471,6 +1743,7 @@
       updateCustom4DSummary();
       updateBbfs4DPreview();
       updateRBPreview();
+      saveState();
     } catch (err) {
       console.error("recalculate4D error:", err);
       showToast("Error hitung 4D: " + err.message, "err");
@@ -1599,7 +1872,7 @@
     if (state.view2D === "grid") {
       box.innerHTML = "<div class='num-grid g2d'>" + list.map(function(n){ return "<div class='n-chip c2d'>" + n + "</div>"; }).join("") + "</div>";
     } else {
-      box.innerHTML = "<div class='out-raw raw2d'>" + renderRawTokens(list, true) + "</div>";
+      box.innerHTML = "<div class='out-raw raw2d'>" + renderRawTokens(list) + "</div>";
     }
   }
 
@@ -1656,6 +1929,7 @@
         }
       });
       $("stats2DBox").innerHTML = html;
+      saveState();
     } catch (err) {
       console.error("recalculate2D error:", err);
       showToast("Error hitung 2D: " + err.message, "err");
@@ -1665,13 +1939,171 @@
   function recalculateAll() {
     recalculate4D();
     recalculate2D();
+    if (state.liveQuery) renderArchiveSection();
   }
 
   // =========================================================
-  // 6. RENDERERS
+  // 6. ARCHIVE & LIVE DRAW CHECKER RENDERER
   // =========================================================
+  function hasLineInStr(linesStr, target) {
+    if (!linesStr || !target) return false;
+    return ("*" + linesStr + "*").indexOf("*" + target + "*") !== -1;
+  }
+
+  function renderArchiveSection() {
+    $("arcCount").textContent = archives.length;
+    $("archiveBody").classList.toggle("hidden", !state.archiveOpen);
+    $("btnToggleArchive").textContent = state.archiveOpen ? "Tutup ▲" : "Buka ▼";
+
+    var q = state.liveQuery;
+    var curBox = $("liveCurrentResult");
+
+    if (q && (q.length === 4 || q.length === 2)) {
+      var q4 = q.length === 4 ? q : null;
+      var q2 = q.length === 4 ? q.slice(2, 4) : q;
+      var hitCur4 = q4 ? (state.valid4D.indexOf(q4) !== -1) : false;
+      var hitCur2 = state.valid2D.indexOf(q2) !== -1;
+      var pName = (state.pasaran || "AKTIF").toUpperCase();
+      var badge = "";
+      if (q4 && hitCur4 && hitCur2) badge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>";
+      else if (q4 && hitCur4) badge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span> <span class='arc-badge miss'>2D Zonk</span>";
+      else if (hitCur2) badge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2 + ")!</span>" + (q4 ? " <span class='arc-badge miss'>4D Zonk</span>" : "");
+      else badge = "<span class='arc-badge miss'>❌ ZONK</span>";
+      curBox.innerHTML = "<div style='padding:8px 10px;border-radius:9px;background:#0d1322;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;'>" +
+        "<span><b>Racikan Aktif (" + pName + "):</b> angka <b class='num'>" + q + "</b></span>" +
+        "<div>" + badge + "</div></div>";
+    } else {
+      curBox.innerHTML = "";
+    }
+
+    var listBox = $("archiveList");
+    if (!archives.length) {
+      listBox.innerHTML = "<div class='sub' style='text-align:center;padding:8px;'>Belum ada arsip tersimpan. Setelah racik angka, tekan <b>💾 Simpan Arsip</b> agar aman dicek saat Live Draw nanti.</div>";
+      return;
+    }
+
+    listBox.innerHTML = archives.map(function(arc, idx) {
+      var hitCls = "";
+      var hitBadge = "";
+      if (q && (q.length === 4 || q.length === 2)) {
+        var q4a = q.length === 4 ? q : null;
+        var q2a = q.length === 4 ? q.slice(2, 4) : q;
+        var h4 = q4a ? hasLineInStr(arc.lines4D, q4a) : false;
+        var h2 = hasLineInStr(arc.lines2D, q2a);
+        if (h4 && h2) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>"; }
+        else if (h4) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>"; }
+        else if (h2) { hitCls = " hit-2d"; hitBadge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2a + ")</span>"; }
+        else { hitCls = " hit-miss"; hitBadge = "<span class='arc-badge miss'>❌ ZONK</span>"; }
+      }
+      return "<div class='arc-item" + hitCls + "'>" +
+        "<div class='arc-top'>" +
+          "<div>" +
+            "<div class='arc-name'>" + arc.pasaran + " <span class='arc-meta'>(Patokan: " + arc.latest + ")</span></div>" +
+            "<div class='arc-meta'>Disimpan: " + arc.savedAt + " &bull; 4D: <b>" + fmtNum(arc.count4D) + "</b> line &bull; 2D: <b>" + arc.count2D + "</b> line</div>" +
+          "</div>" +
+          "<div>" + hitBadge + "</div>" +
+        "</div>" +
+        "<div class='row'>" +
+          "<button type='button' class='btn-xs btn-green' data-arcload='" + idx + "'>📂 Muat Racikan</button>" +
+          "<button type='button' class='btn-xs btn-blue' data-arccopy4='" + idx + "'>📋 Salin 4D</button>" +
+          "<button type='button' class='btn-xs btn-amber' data-arccopy2='" + idx + "'>📋 Salin 2D</button>" +
+          "<button type='button' class='btn-xs btn-red' data-arcdel='" + idx + "'>🗑️ Hapus</button>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+  }
+
+  // =========================================================
+  // 7. RENDERERS
+  // =========================================================
+  function syncUIWithState() {
+    $("inpPasaran").value = state.pasaran;
+
+    // Mode 4D / 2D
+    $("panel4D").classList.toggle("hidden", state.mode !== "4D");
+    $("panel2D").classList.toggle("hidden", state.mode !== "2D");
+    $("btnMode4D").classList.toggle("active-4d", state.mode === "4D");
+    $("btnMode2D").classList.toggle("active-2d", state.mode === "2D");
+
+    // Collapsibles
+    $("polaTblSection").classList.toggle("hidden", !state.polaTblOpen);
+    $("btnTogglePolaTbl").textContent = state.polaTblOpen ? "Tutup ▲" : "Buka ▼";
+    $("stats4DBox").classList.toggle("hidden", !state.stats4DOpen);
+    $("btnToggleStats4D").textContent = state.stats4DOpen ? "Sembunyikan ▲" : "Tampilkan ▼";
+
+    // Tabs 4D & 2D
+    document.querySelectorAll("[data-tab4d]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab4d") === state.tab4D); });
+    document.querySelectorAll(".tab-pane-4d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane4d-" + state.tab4D); });
+    document.querySelectorAll("[data-tab2d]").forEach(function(t){ t.classList.toggle("active-a", t.getAttribute("data-tab2d") === state.tab2D); });
+    document.querySelectorAll(".tab-pane-2d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane2d-" + state.tab2D); });
+
+    // 2D order buttons
+    $("btn2DOrderShuffle").className = "btn-xs" + (state.order2D === "shuffle" ? " btn-amber" : "");
+    $("btn2DOrderSort").className = "btn-xs" + (state.order2D === "sort" ? " btn-amber" : "");
+
+    renderResultChips();
+    renderPolaTable();
+    renderActiveRules();
+    renderStage4DButtons();
+    renderStage2DButtons();
+    renderZonk2D();
+    renderDigitGrids();
+    renderTwin4DButtons();
+    renderBbfs4D();
+    renderColPolaGrid();
+    renderRuleBuilder();
+    renderShioGrids4D();
+    renderBbfs2D();
+    renderPola2DGrid();
+    renderArchiveSection();
+  }
+
+  function isSequentialPeriode(arr) {
+    if (!arr || arr.length < 3) return false;
+    var seqPairs = 0;
+    var totalPairs = 0;
+    for (var i = 0; i < arr.length - 1; i++) {
+      var a = parseInt(arr[i], 10), b = parseInt(arr[i + 1], 10);
+      if (isNaN(a) || isNaN(b)) continue;
+      totalPairs++;
+      var diff = Math.abs(a - b);
+      if (diff === 1 || diff === 2) seqPairs++;
+    }
+    return totalPairs >= 2 && seqPairs >= 2 && (seqPairs / totalPairs) >= 0.5;
+  }
+
+  function isYearColumn(arr) {
+    if (!arr || arr.length < 2) return false;
+    var yrHits = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var v = parseInt(arr[i], 10);
+      if (v >= 2020 && v <= 2035) yrHits++;
+    }
+    return (yrHits / arr.length) >= 0.65;
+  }
+
+  function renderScanColsBar() {
+    var bar = $("scanColsBar");
+    var btns = $("scanColsBtns");
+    if (!state.scannedCols || state.scannedCols.length <= 1) {
+      bar.classList.remove("show");
+      btns.innerHTML = "";
+      return;
+    }
+    bar.classList.add("show");
+    btns.innerHTML = state.scannedCols.map(function(col, idx) {
+      var active = idx === state.activeScanColIdx;
+      var cls = active ? "btn-xs btn-green" : (col.isPeriode ? "btn-xs btn-red" : "btn-xs");
+      var sample = col.values.slice(0, 2).join(", ");
+      return "<button type='button' class='" + cls + "' data-scancol='" + idx + "'>" +
+        (active ? "✓ " : "") + col.label + " (" + sample + "…)</button>";
+    }).join("");
+  }
+
   function renderResultChips() {
     $("resCount").textContent = state.results.length;
+    var pWarn = $("periodeWarn");
+    if (pWarn) pWarn.classList.toggle("show", isSequentialPeriode(state.results));
     var box = $("resChips");
     if (!state.results.length) {
       box.innerHTML = "<span class='sub'>Belum ada result. Upload gambar atau tempel result di atas.</span>";
@@ -1974,7 +2406,7 @@
   }
 
   // =========================================================
-  // 7. MODAL PILIH POLA
+  // 8. MODAL PILIH POLA
   // =========================================================
   var POLA_META = [
     { key:"bs", title:"Besar / Kecil (A-C-K-E)", short:"BS/KC" },
@@ -1988,12 +2420,7 @@
 
   function openModalPola(resultStr) {
     var p = getProps4D(resultStr);
-    state.modalPola = {
-      resultStr: resultStr,
-      props: p,
-      selected: new Set(["bs", "gj"]),
-      mode: "separate"
-    };
+    state.modalPola = { resultStr: resultStr, props: p, selected: new Set(["bs", "gj"]), mode: "separate" };
     $("modalPolaTitle").textContent = "Pilih Pola yang Mau Dihapus — Result " + resultStr;
     renderModalPola();
     $("modalPola").classList.add("open");
@@ -2005,7 +2432,6 @@
     var mp = state.modalPola;
     var p = mp.props;
     if (!p) return;
-
     var validProps = state.valid4D.map(function(s){ return ALL_4D[parseInt(s, 10)]; });
 
     $("modalPolaList").innerHTML = POLA_META.map(function(m) {
@@ -2090,7 +2516,7 @@
   }
 
   // =========================================================
-  // 8. IMAGE SCANNING
+  // 9. IMAGE SCANNING v2.3 (ANTI-PERIODE & ANTI-PRIZE-2)
   // =========================================================
   function loadTesseract() {
     return new Promise(function(resolve, reject) {
@@ -2116,24 +2542,239 @@
     });
   }
 
+  // Preprocess dark-mode screenshots using max(R,G,B) so dim orange/gold digits become crisp pitch-black on pure white!
+  function preprocessImageForOCR(file) {
+    return new Promise(function(resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var scale = img.width < 900 ? 2 : (img.width < 1300 ? 1.5 : 1);
+          var w = Math.min(1800, Math.round(img.width * scale));
+          var h = Math.round(img.height * (w / img.width));
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          var imgData = ctx.getImageData(0, 0, w, h);
+          var d = imgData.data;
+
+          // Sample average brightness to detect dark mode
+          var sumLum = 0, sampleCount = 0;
+          for (var i = 0; i < d.length; i += 64) {
+            sumLum += (d[i] + d[i+1] + d[i+2]) / 3;
+            sampleCount++;
+          }
+          var isDark = (sumLum / Math.max(1, sampleCount)) < 128;
+
+          for (var p = 0; p < d.length; p += 4) {
+            var r = d[p], g = d[p+1], b = d[p+2];
+            var val;
+            if (isDark) {
+              // max(R,G,B) lifts dim orange/gold text (e.g. R=190,G=110,B=45) to bright white before inverting!
+              var peak = Math.max(r, g, b);
+              // Contrast stretch: <55 -> pure background (0), >150 -> crisp foreground (255)
+              var stretched = (peak - 52) * (255 / 108);
+              if (stretched < 0) stretched = 0;
+              if (stretched > 255) stretched = 255;
+              val = 255 - stretched;
+            } else {
+              var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              var st2 = (lum - 90) * (255 / 110);
+              val = st2 < 0 ? 0 : (st2 > 255 ? 255 : st2);
+            }
+            d[p] = d[p+1] = d[p+2] = val;
+            d[p+3] = 255;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          URL.revokeObjectURL(url);
+          resolve({ dataUrl: canvas.toDataURL("image/png"), width: w, height: h });
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = function() { URL.revokeObjectURL(url); reject(new Error("Gagal membaca file gambar")); };
+      img.src = url;
+    });
+  }
+
+  function detectPasaranFromText(text) {
+    if (!text) return "";
+    var m = text.match(/History\s+Nomor\s+([A-Za-z0-9\s\-]{2,28})/i);
+    if (m && m[1]) {
+      return m[1].split(/\r?\n/)[0].replace(/[^A-Za-z0-9\s\-]/g, "").trim().toUpperCase();
+    }
+    var m2 = text.match(/Pola\s+Dasar\s+([A-Za-z0-9\s\-]{2,28})/i);
+    if (m2 && m2[1]) {
+      return m2[1].split(/\r?\n/)[0].replace(/[^A-Za-z0-9\s\-]/g, "").trim().toUpperCase();
+    }
+    return "";
+  }
+
+  // Coordinate-based column clustering from Tesseract word bounding boxes
+  function extractColumnsFromOCR(ocrData, imgWidth) {
+    var words = (ocrData && Array.isArray(ocrData.words)) ? ocrData.words : [];
+    var tol = Math.max(24, imgWidth * 0.075);
+
+    // Find header X anchors ("Periode" and "Angka") if present
+    var headerPeriodeX = null;
+    var headerAngkaX = null;
+    var tableMinY = 0;
+
+    for (var i = 0; i < words.length; i++) {
+      var wt = String(words[i].text || "").trim().toLowerCase();
+      var bb = words[i].bbox;
+      if (!bb) continue;
+      var cx = (bb.x0 + bb.x1) / 2;
+      if (wt === "periode" || wt === "period") {
+        headerPeriodeX = cx;
+        if (bb.y1 > tableMinY) tableMinY = bb.y1;
+      } else if (wt === "angka") {
+        // Keep the leftmost "Angka" header (that's Prize 1, before "Angka Keluar 2")
+        if (headerAngkaX === null || cx < headerAngkaX) {
+          headerAngkaX = cx;
+        }
+        if (bb.y1 > tableMinY) tableMinY = bb.y1;
+      }
+    }
+
+    // Collect all clean 4-digit tokens below header (ignore top status bar clock & copyright footer)
+    var tokens = [];
+    for (var j = 0; j < words.length; j++) {
+      var raw = String(words[j].text || "").trim();
+      var clean = raw.replace(/[^0-9]/g, "");
+      // Accept exact 4-digit numbers (and ignore date fragments like "06-12-2026" which have 8 digits)
+      if (!/^\d{4}$/.test(clean) || raw.length > 6) continue;
+      var b = words[j].bbox;
+      if (!b) continue;
+      if (tableMinY > 0 && b.y0 < tableMinY - 10) continue;
+      tokens.push({ val: clean, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
+    }
+
+    // Cluster tokens into vertical columns by X center
+    var clusters = [];
+    tokens.sort(function(a, b) { return a.x - b.x; });
+    tokens.forEach(function(tok) {
+      var best = null, bestDist = tol;
+      for (var c = 0; c < clusters.length; c++) {
+        var dist = Math.abs(tok.x - clusters[c].avgX);
+        if (dist <= bestDist) { bestDist = dist; best = clusters[c]; }
+      }
+      if (best) {
+        best.items.push(tok);
+        best.avgX = best.items.reduce(function(s, it){ return s + it.x; }, 0) / best.items.length;
+      } else {
+        clusters.push({ avgX: tok.x, items: [tok] });
+      }
+    });
+
+    // Keep columns with >= 3 rows, sort items top-to-bottom
+    clusters = clusters.filter(function(c) { return c.items.length >= 3; });
+    clusters.sort(function(a, b) { return a.avgX - b.avgX; });
+
+    var cols = [];
+    var periodeIdx = -1;
+    clusters.forEach(function(c) {
+      c.items.sort(function(a, b) { return a.y - b.y; });
+      // Deduplicate tokens on same Y line (within 12px)
+      var vals = [], lastY = -999;
+      c.items.forEach(function(it) {
+        if (Math.abs(it.y - lastY) > 12) {
+          vals.push(it.val);
+          lastY = it.y;
+        }
+      });
+      if (vals.length < 3) return;
+      if (isYearColumn(vals)) return; // Discard year column (2026, 2026...)
+
+      var isPer = isSequentialPeriode(vals);
+      if (!isPer && headerPeriodeX !== null && Math.abs(c.avgX - headerPeriodeX) <= tol * 1.2) {
+        isPer = true;
+      }
+      cols.push({ avgX: c.avgX, values: vals.slice(0, 15), isPeriode: isPer, label: "" });
+    });
+
+    // Assign human-friendly labels & pick the right Prize 1 column
+    for (var k = 0; k < cols.length; k++) {
+      if (cols[k].isPeriode && periodeIdx === -1) periodeIdx = k;
+    }
+
+    var prizeNum = 1;
+    cols.forEach(function(col) {
+      if (col.isPeriode) {
+        col.label = "Periode (Dibuang)";
+      } else {
+        col.label = prizeNum === 1 ? "Angka / Prize 1" : ("Keluar " + prizeNum);
+        prizeNum++;
+      }
+    });
+
+    // Choose best index:
+    // 1) Immediately right of Periode column (and not Periode)
+    // 2) Closest non-periode column to "Angka" header X
+    // 3) First non-periode column
+    var chosenIdx = -1;
+    if (periodeIdx !== -1 && periodeIdx + 1 < cols.length && !cols[periodeIdx + 1].isPeriode) {
+      chosenIdx = periodeIdx + 1;
+    }
+    if (chosenIdx === -1 && headerAngkaX !== null) {
+      var bestD = tol * 1.6;
+      for (var m = 0; m < cols.length; m++) {
+        if (cols[m].isPeriode) continue;
+        var dd = Math.abs(cols[m].avgX - headerAngkaX);
+        if (dd < bestD) { bestD = dd; chosenIdx = m; }
+      }
+    }
+    if (chosenIdx === -1) {
+      for (var n = 0; n < cols.length; n++) {
+        if (!cols[n].isPeriode) { chosenIdx = n; break; }
+      }
+    }
+    return { cols: cols, chosenIdx: chosenIdx };
+  }
+
+  function clean4D(x) {
+    var d = String(x || "").replace(/\D/g, "");
+    if (!d) return "";
+    return d.padStart(4, "0").slice(-4);
+  }
+
   async function scanImageFile(file) {
     var st = $("scanStatus");
     st.style.display = "block";
-    st.textContent = "⏳ Membaca gambar tabel result...";
+    st.textContent = "⏳ Memproses gambar tabel result...";
+    state.scannedCols = [];
+    state.activeScanColIdx = -1;
+    renderScanColsBar();
+
     var apiKey = (localStorage.getItem("gemini_api_key") || "").trim();
 
     try {
       if (apiKey) {
-        st.textContent = "🤖 Memindai tabel dengan Gemini Vision AI...";
+        st.textContent = "🤖 Memindai tabel (Mode Presisi Kolom AI Vision)...";
         var b64 = await fileToBase64(file);
         var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+        var promptText =
+          "Kamu membaca screenshot tabel History Nomor togel. Baca tabel baris demi baris dari ATAS (tanggal terbaru) ke BAWAH (tanggal terlama).\n" +
+          "ATURAN SANGAT PENTING:\n" +
+          "1. Ambil nama pasaran dari judul (misal 'History Nomor MONGOLIA' -> 'MONGOLIA', 'History Nomor TAIWAN LOTTO' -> 'TAIWAN LOTTO').\n" +
+          "2. Pisahkan kolom secara ketat pada tiap baris:\n" +
+          "   - periode: angka pada kolom 'Periode' (biasanya berurutan turun seperti 1958, 1957, 1956 atau 1259, 1258, 1257). JANGAN masukkan nomor periode ke field 'angka'.\n" +
+          "   - angka: HANYA angka 4 digit pada kolom 'Angka' (Prize 1, tepat di sebelah kanan kolom Periode). JANGAN ambil dari kolom 'Angka Keluar 2' atau 'Angka Keluar 3'.\n" +
+          "   - keluar2: angka 4 digit dari kolom 'Angka Keluar 2' jika tabel punya kolom tersebut, jika tidak ada isi string kosong \"\".\n" +
+          "   - keluar3: angka 4 digit dari kolom 'Angka Keluar 3' jika ada, jika tidak ada isi \"\".\n" +
+          "3. Pertahankan angka 0 di depan (contoh '0763', '0647').\n" +
+          "Balas HANYA JSON valid: {\"pasaran\":\"NAMA\",\"rows\":[{\"periode\":\"1259\",\"angka\":\"8007\",\"keluar2\":\"0647\",\"keluar3\":\"6296\"}]}";
+
         var resp = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            generationConfig: { temperature: 0, responseMimeType: "application/json" },
             contents: [{
               parts: [
-                { text: "Ekstrak nama pasaran dan daftar angka result 4D utama (kolom Angka / Prize 1 saja, urut dari terbaru di atas ke terlama di bawah, jaga angka nol di depan). Balas HANYA JSON valid: {\"pasaran\":\"NAMA\",\"results\":[\"1234\",\"5678\"]}" },
+                { text: promptText },
                 { inline_data: { mime_type: file.type || "image/jpeg", data: b64 } }
               ]
             }]
@@ -2145,25 +2786,94 @@
         var match = txt.match(/\{[\s\S]*\}/);
         if (match) {
           var parsed = JSON.parse(match[0]);
-          if (parsed.pasaran) { state.pasaran = String(parsed.pasaran).toUpperCase(); $("inpPasaran").value = state.pasaran; }
-          if (Array.isArray(parsed.results) && parsed.results.length) {
-            state.results = parsed.results.map(function(x){ return String(x).replace(/\D/g,"").padStart(4,"0").slice(-4); });
+          if (parsed.pasaran) {
+            state.pasaran = String(parsed.pasaran).toUpperCase().trim();
+            $("inpPasaran").value = state.pasaran;
+          }
+
+          var rows = Array.isArray(parsed.rows) ? parsed.rows : [];
+          var colPer = [], colP1 = [], colP2 = [], colP3 = [];
+          rows.forEach(function(r) {
+            var p1 = clean4D(r.angka);
+            var per = clean4D(r.periode);
+            var p2 = clean4D(r.keluar2);
+            var p3 = clean4D(r.keluar3);
+            if (per) colPer.push(per);
+            if (p1) colP1.push(p1);
+            if (p2) colP2.push(p2);
+            if (p3) colP3.push(p3);
+          });
+
+          // Fallback if legacy "results" array was returned
+          if (!colP1.length && Array.isArray(parsed.results)) {
+            colP1 = parsed.results.map(clean4D).filter(Boolean);
+          }
+
+          if (colP1.length) {
+            var builtCols = [];
+            if (colP1.length) builtCols.push({ label: "Angka / Prize 1", values: colP1, isPeriode: isSequentialPeriode(colP1) });
+            if (colP2.length >= 3) builtCols.push({ label: "Keluar 2", values: colP2, isPeriode: isSequentialPeriode(colP2) });
+            if (colP3.length >= 3) builtCols.push({ label: "Keluar 3", values: colP3, isPeriode: isSequentialPeriode(colP3) });
+
+            // Safety guard: if colP1 accidentally captured sequential Periode while colP2 is real results, auto-switch!
+            var pick = 0;
+            if (builtCols[0].isPeriode && builtCols.length > 1 && !builtCols[1].isPeriode) {
+              pick = 1;
+            }
+
+            state.scannedCols = builtCols;
+            state.activeScanColIdx = pick;
+            state.results = builtCols[pick].values.slice();
+            renderScanColsBar();
             onResultsUpdated();
-            st.textContent = "✅ AI Vision berhasil membaca " + state.results.length + " result!";
-            showToast("Scan AI selesai: " + state.results.length + " result");
+
+            var skippedNote = [];
+            if (colPer.length) skippedNote.push("Periode " + colPer[0] + "…" + colPer[colPer.length - 1]);
+            if (colP2.length) skippedNote.push("Keluar 2");
+            if (colP3.length) skippedNote.push("Keluar 3");
+            st.textContent = "✅ AI Vision (" + (state.pasaran || "Pasaran") + "): " + state.results.length + " result diambil dari kolom Angka (Prize 1)" +
+              (skippedNote.length ? " — " + skippedNote.join(" & ") + " otomatis diabaikan." : ".");
+            showToast("Scan AI sukses: " + state.results.length + " result (Prize 1)");
             return;
           }
         }
       }
 
+      // Free Browser OCR (Upgraded with Dark-Mode MaxRGB Canvas Preprocessing + X/Y Column Clustering)
+      st.textContent = "🎨 Mempertajam teks oranye/gelap untuk OCR...";
+      var prep = await preprocessImageForOCR(file);
+
       st.textContent = "🔍 Memuat mesin OCR gratis (Tesseract.js)...";
       var T = await loadTesseract();
-      st.textContent = "🔍 Membaca angka dari gambar (tunggu ±5–10 detik)...";
-      var out = await T.recognize(file, "eng");
+      st.textContent = "🔍 Membaca struktur kolom tabel (±5–10 detik)...";
+      var out = await T.recognize(prep.dataUrl, "eng");
       var text = (out && out.data && out.data.text) ? out.data.text : "";
+
+      var detectedPas = detectPasaranFromText(text);
+      if (detectedPas) {
+        state.pasaran = detectedPas;
+        $("inpPasaran").value = detectedPas;
+      }
+
+      var colInfo = extractColumnsFromOCR(out.data, prep.width);
+      if (colInfo.cols.length && colInfo.chosenIdx !== -1) {
+        state.scannedCols = colInfo.cols;
+        state.activeScanColIdx = colInfo.chosenIdx;
+        state.results = colInfo.cols[colInfo.chosenIdx].values.slice();
+        renderScanColsBar();
+        onResultsUpdated();
+
+        var ignored = colInfo.cols.filter(function(c, idx){ return idx !== colInfo.chosenIdx; }).map(function(c){ return c.label; });
+        st.textContent = "✅ OCR Kolom (" + (detectedPas || "Tabel") + "): " + state.results.length + " result dari [" + colInfo.cols[colInfo.chosenIdx].label + "]" +
+          (ignored.length ? " • Kolom lain (" + ignored.join(", ") + ") dipisahkan." : ".");
+        showToast("OCR selesai: " + state.results.length + " result");
+        return;
+      }
+
+      // Secondary fallback: line-based parser with anti-periode guard
       var nums = parseResultsFromText(text);
       if (!nums.length) {
-        st.textContent = "⚠️ Tidak menemukan angka 4D yang jelas. Coba tempel manual atau isi Gemini API Key di ⚙️ Scan AI.";
+        st.textContent = "⚠️ Tidak menemukan angka 4D yang jelas. Coba tempel teks atau pasang Gemini API Key gratis di ⚙️ Scan AI.";
         showToast("OCR tidak menemukan angka 4D", "warn");
         return;
       }
@@ -2184,13 +2894,14 @@
   }
 
   // =========================================================
-  // 9. EVENT DELEGATION
+  // 10. EVENT DELEGATION
   // =========================================================
   document.addEventListener("click", function(e) {
     var btn = e.target.closest("button");
     if (!btn) return;
     var id = btn.id;
 
+    // Settings
     if (id === "btnOpenSettings") {
       $("inpApiKey").value = localStorage.getItem("gemini_api_key") || "";
       $("modalSettings").classList.add("open");
@@ -2210,6 +2921,63 @@
       return;
     }
 
+    // Archive & Live Draw actions
+    if (id === "btnToggleArchive") {
+      state.archiveOpen = !state.archiveOpen;
+      renderArchiveSection();
+      return;
+    }
+    if (id === "btnSaveArchiveTop" || id === "btnSaveArchive4D" || id === "btnSaveArchive2D") {
+      saveCurrentToArchive();
+      return;
+    }
+    if (id === "btnCheckLive") {
+      var qv = $("inpLiveDraw").value.replace(/\D/g, "");
+      if (qv.length !== 4 && qv.length !== 2) {
+        showToast("Masukkan tepat 4 digit (4D) atau 2 digit (2D)", "warn");
+        return;
+      }
+      state.liveQuery = qv;
+      renderArchiveSection();
+      return;
+    }
+    if (id === "btnClearLive") {
+      state.liveQuery = "";
+      $("inpLiveDraw").value = "";
+      renderArchiveSection();
+      return;
+    }
+    if (btn.hasAttribute("data-arcload")) {
+      var ai = parseInt(btn.getAttribute("data-arcload"), 10);
+      var arc = archives[ai];
+      if (arc && arc.snapshotState) {
+        hydrateState(arc.snapshotState);
+        syncUIWithState();
+        recalculateAll();
+        showToast("Racikan " + arc.pasaran + " dimuat kembali!");
+      }
+      return;
+    }
+    if (btn.hasAttribute("data-arccopy4")) {
+      var a4 = archives[parseInt(btn.getAttribute("data-arccopy4"), 10)];
+      if (a4) copyText(a4.lines4D, "Arsip 4D " + a4.pasaran);
+      return;
+    }
+    if (btn.hasAttribute("data-arccopy2")) {
+      var a2 = archives[parseInt(btn.getAttribute("data-arccopy2"), 10)];
+      if (a2) copyText(a2.lines2D, "Arsip 2D " + a2.pasaran);
+      return;
+    }
+    if (btn.hasAttribute("data-arcdel")) {
+      var ad = parseInt(btn.getAttribute("data-arcdel"), 10);
+      archives.splice(ad, 1);
+      saveArchives();
+      renderArchiveSection();
+      showToast("Arsip dihapus");
+      return;
+    }
+
+    // Input actions
     if (id === "btnPickImg") { $("inpFileImg").click(); return; }
     if (id === "btnLoadSample") {
       state.pasaran = "MAGNUM CAMBODIA";
@@ -2253,6 +3021,17 @@
       showToast("Daftar result dikosongkan");
       return;
     }
+    if (btn.hasAttribute("data-scancol")) {
+      var sci = parseInt(btn.getAttribute("data-scancol"), 10);
+      if (state.scannedCols[sci]) {
+        state.activeScanColIdx = sci;
+        state.results = state.scannedCols[sci].values.slice();
+        renderScanColsBar();
+        onResultsUpdated();
+        showToast("Beralih ke kolom: " + state.scannedCols[sci].label);
+      }
+      return;
+    }
     if (btn.hasAttribute("data-delres")) {
       state.results.splice(parseInt(btn.getAttribute("data-delres"), 10), 1);
       onResultsUpdated();
@@ -2263,18 +3042,20 @@
       state.polaTblOpen = !state.polaTblOpen;
       $("polaTblSection").classList.toggle("hidden", !state.polaTblOpen);
       btn.textContent = state.polaTblOpen ? "Tutup ▲" : "Buka ▼";
+      saveState();
       return;
     }
     if (id === "btnToggleStats4D") {
       state.stats4DOpen = !state.stats4DOpen;
       $("stats4DBox").classList.toggle("hidden", !state.stats4DOpen);
       btn.textContent = state.stats4DOpen ? "Sembunyikan ▲" : "Tampilkan ▼";
+      saveState();
       return;
     }
-    if (id === "btnView4DGrid") { state.view4D = "grid"; renderPreview4D(); return; }
-    if (id === "btnView4DRaw") { state.view4D = "raw"; renderPreview4D(); return; }
-    if (id === "btnView2DGrid") { state.view2D = "grid"; renderPreview2D(); return; }
-    if (id === "btnView2DRaw") { state.view2D = "raw"; renderPreview2D(); return; }
+    if (id === "btnView4DGrid") { state.view4D = "grid"; renderPreview4D(); saveState(); return; }
+    if (id === "btnView4DRaw") { state.view4D = "raw"; renderPreview4D(); saveState(); return; }
+    if (id === "btnView2DGrid") { state.view2D = "grid"; renderPreview2D(); saveState(); return; }
+    if (id === "btnView2DRaw") { state.view2D = "raw"; renderPreview2D(); saveState(); return; }
 
     if (btn.hasAttribute("data-openpola")) { openModalPola(btn.getAttribute("data-openpola")); return; }
     if (id === "btnCloseModalPola" || id === "btnCancelModalPola") { closeModalPola(); return; }
@@ -2344,6 +3125,7 @@
       state.tab4D = btn.getAttribute("data-tab4d");
       document.querySelectorAll("[data-tab4d]").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab4d") === state.tab4D); });
       document.querySelectorAll(".tab-pane-4d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane4d-" + state.tab4D); });
+      saveState();
       return;
     }
 
@@ -2503,6 +3285,7 @@
       state.tab2D = btn.getAttribute("data-tab2d");
       document.querySelectorAll("[data-tab2d]").forEach(function(t){ t.classList.toggle("active-a", t.getAttribute("data-tab2d") === state.tab2D); });
       document.querySelectorAll(".tab-pane-2d").forEach(function(p){ p.classList.toggle("hidden", p.id !== "pane2d-" + state.tab2D); });
+      saveState();
       return;
     }
     if (btn.hasAttribute("data-bbfs2dmode")) { state.bbfs2D.mode = btn.getAttribute("data-bbfs2dmode"); renderBbfs2D(); recalculate2D(); return; }
@@ -2563,7 +3346,7 @@
     }
   });
 
-  $("inpPasaran").addEventListener("input", function(e) { state.pasaran = e.target.value; });
+  $("inpPasaran").addEventListener("input", function(e) { state.pasaran = e.target.value; saveState(); });
   $("selBbfs4DScope").addEventListener("change", function(e) { state.bbfs4D.scope = e.target.value; renderBbfs4D(); recalculate4D(); });
   $("inpBbfs4DText").addEventListener("input", function(e) {
     var nums = e.target.value.replace(/\D/g, "");
@@ -2609,23 +3392,16 @@
   $("modalSettings").addEventListener("click", function(e) { if (e.target === $("modalSettings")) $("modalSettings").classList.remove("open"); });
 
   // =========================================================
-  // 10. INIT
+  // 11. INIT (RESTORE SAVED STATE & ARCHIVES AUTOMATICALLY)
   // =========================================================
-  renderResultChips();
-  renderPolaTable();
-  renderActiveRules();
-  renderStage4DButtons();
-  renderStage2DButtons();
-  renderZonk2D();
-  renderDigitGrids();
-  renderTwin4DButtons();
-  renderBbfs4D();
-  renderColPolaGrid();
-  renderRuleBuilder();
-  renderShioGrids4D();
-  renderBbfs2D();
-  renderPola2DGrid();
+  loadArchives();
+  var restored = loadStateFromStorage();
+  if (archives.length > 0) state.archiveOpen = true;
+  syncUIWithState();
   recalculateAll();
+  if (restored) {
+    showToast("Racikan terakhir (" + (state.pasaran || "Tersimpan") + ") dipulihkan otomatis");
+  }
 })();
 </script>
 </body>
