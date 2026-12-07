@@ -423,11 +423,12 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.4</span></h1>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.5</span></h1>
       <span class="tagline">Scan Anti-Salah Kolom &bull; Auto-Save &bull; Arsip Live Draw &bull; 4D &amp; 2D</span>
     </div>
     <div class="row">
       <span class="save-pill saved" id="saveBadge">💾 Auto-Save Aktif</span>
+      <button type="button" class="btn-sm btn-red" id="btnOpenResetModal">🧹 Reset Semua</button>
       <button type="button" class="btn-sm" id="btnOpenSettings">⚙️ Scan AI</button>
     </div>
   </div>
@@ -468,7 +469,10 @@
         <h2 class="title">📥 Input Data Result (4D &amp; 2D)</h2>
         <p class="sub">Semua perubahan otomatis tersimpan di HP Anda (tidak akan kembali ke contoh saat reload).</p>
       </div>
-      <button type="button" class="btn-xs btn-ghost" id="btnLoadSample">Muat Contoh</button>
+      <div class="row">
+        <button type="button" class="btn-xs btn-red" id="btnOpenResetModal2">🧹 Reset Bersih</button>
+        <button type="button" class="btn-xs btn-ghost" id="btnLoadSample">Muat Contoh</button>
+      </div>
     </div>
 
     <div style="margin-bottom:10px;">
@@ -1037,6 +1041,35 @@
     <div class="grid2 mt12">
       <button type="button" class="btn-red" id="btnClearApiKey">Hapus Key</button>
       <button type="button" class="btn-green" id="btnSaveApiKey">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI RESET SEMUA (ARSIP & API KEY TETAP AMAN) -->
+<div class="modal-bg" id="modalResetAll">
+  <div class="modal-box">
+    <div class="hdr" style="margin-bottom:8px;">
+      <div>
+        <div style="font-weight:900; font-size:15px;">🧹 Reset Semua Racikan Aktif?</div>
+        <div class="sub">Membersihkan layar kerja agar siap mulai pasaran baru dari nol.</div>
+      </div>
+      <button type="button" class="btn-xs btn-ghost" id="btnCloseResetModal">✕</button>
+    </div>
+
+    <div class="card-sub" style="font-size:12.5px; display:flex; flex-direction:column; gap:8px;">
+      <div>
+        <div style="font-weight:800; color:#fca5a5; margin-bottom:3px;">🗑️ Yang akan dibersihkan:</div>
+        <div style="color:#cbd5e1;">• Nama pasaran, daftar result, kotak tempel teks, hasil scan &amp; cek nomor.<br>• Semua filter custom 4D &amp; 2D (Angka, Kembar, BBFS, Pola Tabel, Kombinasi, Shio &amp; Biji).<br>• Rumus Inti Murni 4D &amp; 2D Reguler dikembalikan ke setelan standar (ON).</div>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:8px;">
+        <div style="font-weight:800; color:#6ee7b7; margin-bottom:3px;">🔒 Yang TETAP AMAN (tidak dihapus):</div>
+        <div style="color:#cbd5e1;">• Semua <b>Arsip Generate &amp; Live Draw</b> (<b id="resetArcInfo">0 arsip</b> tersimpan).<br>• <b>Gemini API Key</b> di pengaturan Scan AI.</div>
+      </div>
+    </div>
+
+    <div class="grid2 mt12">
+      <button type="button" class="btn-ghost" id="btnCancelResetModal">Batal</button>
+      <button type="button" class="btn-red" id="btnConfirmResetAll" style="background:var(--red);color:#fff;font-weight:800;">🧹 Ya, Reset Bersih</button>
     </div>
   </div>
 </div>
@@ -2981,6 +3014,63 @@
     }
   }
 
+  function resetWorkspaceClean() {
+    state.pasaran = "";
+    state.results = [];
+    state.scannedCols = [];
+    state.activeScanColIdx = -1;
+    state.liveQuery = "";
+
+    // Reset 4D core & custom
+    state.rumus4DOn = true;
+    state.stages4D = {
+      kembarStandar: true, posisiMati: true, nyerempet: true,
+      propertiMurni: true, samaLatest: true, shioMurni: true, jmlMurni: true
+    };
+    state.banAs.clear(); state.banKop.clear(); state.banKep.clear(); state.banEkor.clear();
+    state.banAll.clear(); state.mustHave.clear();
+    Object.keys(state.twin4D).forEach(function(k){ state.twin4D[k] = false; });
+    state.bbfs4D = { mode: "off", digits: new Set(), twinCond: "no_twin", scope: "4d", extraRules: [] };
+    state.colBan = {};
+    state.customRules = [];
+    state.banShioFront.clear(); state.banShioBack.clear();
+    state.banBijiD.clear(); state.banBijiT.clear(); state.banBijiB.clear();
+    state.rb = {
+      bs: ["*","*","*","*"], gj: ["*","*","*","*"],
+      kbkp: ["*","*","*"], thtp: ["*","*","*"], hmsl: ["*","*","*"],
+      jml_gjgp: ["*","*","*"], jml_bskc: ["*","*","*"]
+    };
+
+    // Reset 2D core & custom
+    state.rumus2DOn = true;
+    state.zonkEkor = new Date().getDate() % 10;
+    state.stages2D = { twin: true, hist5: true, kepEkor: true, filterA: true, filterB: true, filterC: true };
+    state.order2D = "shuffle";
+    state.shuffleSalt = 0;
+    state.banKep2D.clear(); state.banEkor2D.clear(); state.banAll2D.clear(); state.must2D.clear();
+    state.bbfs2D = { mode: "off", digits: new Set(), twinCond: "no_twin" };
+    Object.keys(state.ban2DPola).forEach(function(k){ state.ban2DPola[k].clear(); });
+
+    // Clear DOM inputs & temporary panels
+    $("inpPasaran").value = "";
+    $("inpBulk").value = "";
+    $("inpAddOne").value = "";
+    $("inpBbfs4DText").value = "";
+    $("inpCheck4D").value = "";
+    $("resCheck4D").innerHTML = "";
+    $("inpCheck2D").value = "";
+    $("resCheck2D").innerHTML = "";
+    $("inpLiveDraw").value = "";
+    $("scanStatus").style.display = "none";
+    $("scanStatus").textContent = "";
+
+    renderScanColsBar();
+    syncUIWithState();
+    recalculateAll();
+    $("modalResetAll").classList.remove("open");
+    showToast("Reset bersih selesai! Arsip & API Key tetap aman.");
+  }
+
   function onResultsUpdated() {
     renderResultChips();
     renderPolaTable();
@@ -2994,6 +3084,21 @@
     var btn = e.target.closest("button");
     if (!btn) return;
     var id = btn.id;
+
+    // Reset All Workspace (Preserves Archives & API Key)
+    if (id === "btnOpenResetModal" || id === "btnOpenResetModal2") {
+      $("resetArcInfo").textContent = archives.length + " arsip";
+      $("modalResetAll").classList.add("open");
+      return;
+    }
+    if (id === "btnCloseResetModal" || id === "btnCancelResetModal") {
+      $("modalResetAll").classList.remove("open");
+      return;
+    }
+    if (id === "btnConfirmResetAll") {
+      resetWorkspaceClean();
+      return;
+    }
 
     // Settings
     if (id === "btnOpenSettings") {
@@ -3484,6 +3589,7 @@
 
   $("modalPola").addEventListener("click", function(e) { if (e.target === $("modalPola")) closeModalPola(); });
   $("modalSettings").addEventListener("click", function(e) { if (e.target === $("modalSettings")) $("modalSettings").classList.remove("open"); });
+  $("modalResetAll").addEventListener("click", function(e) { if (e.target === $("modalResetAll")) $("modalResetAll").classList.remove("open"); });
 
   // =========================================================
   // 11. INIT (RESTORE SAVED STATE & ARCHIVES AUTOMATICALLY)
@@ -3493,7 +3599,7 @@
   if (archives.length > 0) state.archiveOpen = true;
   syncUIWithState();
   recalculateAll();
-  if (restored) {
+  if (restored && (state.results.length > 0 || (state.pasaran && state.pasaran.trim()))) {
     showToast("Racikan terakhir (" + (state.pasaran || "Tersimpan") + ") dipulihkan otomatis");
   }
 })();
