@@ -409,6 +409,63 @@
   }
   .periode-warn.show { display: block; }
 
+  
+  /* Clickable edit hint on result chips */
+  .chip .rval { cursor: pointer; padding: 1px 4px; border-radius: 5px; transition: background 0.15s; }
+  .chip .rval:hover, .chip .rval:active { background: rgba(59,130,246,0.25); }
+
+  /* Split Line Multi-Site Section */
+  .split-card {
+    background: linear-gradient(180deg, rgba(6,182,212,0.08) 0%, var(--card) 100%);
+    border: 1px solid rgba(6,182,212,0.42);
+  }
+  .split-part {
+    background: var(--card3); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .split-part.copied {
+    border-color: var(--green); background: rgba(16,185,129,0.08);
+  }
+  .split-part-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .split-part-title {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    font-weight: 900; font-size: 13.5px; color: #f8fafc;
+  }
+  .split-num-inp {
+    width: 92px !important; padding: 6px 8px !important; font-size: 13px !important;
+    font-family: var(--mono) !important; font-weight: 800 !important; text-align: center;
+    border-color: rgba(6,182,212,0.5) !important;
+  }
+  .split-range {
+    font-size: 11px; color: var(--muted); font-family: var(--mono);
+  }
+  .split-copied-badge {
+    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: var(--green); color: #052e16;
+  }
+  .split-preview {
+    background: #080c17; border: 1px solid #1c2740; border-radius: 9px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; line-height: 1.75;
+    color: #cbd5e1; max-height: 112px; overflow-y: auto;
+  }
+  .split-preview .tok { display: inline-block; }
+  .split-preview .sep { color: #475569; padding: 0 2px; }
+  .split-summary-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.35); color: #a5f3fc;
+  }
+  .split-summary-bar.warn {
+    background: rgba(245,158,11,0.14); border-color: var(--amber-border); color: #fde68a;
+  }
+  .split-summary-bar.ok {
+    background: rgba(16,185,129,0.13); border-color: var(--green-border); color: #6ee7b7;
+  }
+  .btn-cyan { background: rgba(6,182,212,0.18); color: #67e8f9; border-color: rgba(6,182,212,0.5); }
+
   .hidden { display: none !important; }
   .mt8 { margin-top: 8px; }
   .mt12 { margin-top: 12px; }
@@ -423,8 +480,8 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.5</span></h1>
-      <span class="tagline">Scan Anti-Salah Kolom &bull; Auto-Save &bull; Arsip Live Draw &bull; 4D &amp; 2D</span>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.6</span></h1>
+      <span class="tagline">Scan Presisi 10 Result &bull; Acak 4D &amp; 2D &bull; Pemisah Line Multi-Situs</span>
     </div>
     <div class="row">
       <span class="save-pill saved" id="saveBadge">💾 Auto-Save Aktif</span>
@@ -507,7 +564,7 @@
 
     <div class="mt12">
       <div class="hdr" style="margin-bottom:4px;">
-        <span class="lbl" style="margin:0;">Daftar Result Aktif (<span id="resCount">0</span>) &bull; #1 = Result Terakhir</span>
+        <span class="lbl" style="margin:0;">Daftar Result Aktif (<span id="resCount">0</span> / Maks. 10) &bull; #1 Terbaru &bull; Ketuk angka untuk edit</span>
         <div class="row">
           <input type="text" id="inpAddOne" maxlength="4" placeholder="Tambah 4D" style="width:104px; padding:6px 9px; font-size:12.5px;" />
           <button type="button" class="btn-xs btn-green" id="btnAddOne">+ Tambah</button>
@@ -825,9 +882,16 @@
         <div id="resCheck4D" class="mt8" style="font-size:12.5px;"></div>
       </div>
 
+      <!-- Mode Urutan & Acak 4D (Seperti di 2D) -->
+      <div class="row mt12">
+        <button type="button" class="btn-xs btn-green" id="btn4DOrderSort">🔢 Urut (0000–9999)</button>
+        <button type="button" class="btn-xs" id="btn4DOrderShuffle">🔀 Acak (Anti-Tebak)</button>
+        <button type="button" class="btn-xs btn-blue" id="btn4DReshuffle">🎲 Acak Ulang</button>
+      </div>
+
       <div class="mt12">
         <div class="hdr" style="margin-bottom:8px;">
-          <span class="lbl" style="margin:0;">Pratinjau Output 4D</span>
+          <span class="lbl" style="margin:0;">Pratinjau Output 4D (Tombol Salin di Atas Tetap Full Semua Line)</span>
           <div class="row">
             <button type="button" class="btn-xs btn-green" id="btnView4DGrid">▦ Kotak Rapi</button>
             <button type="button" class="btn-xs" id="btnView4DRaw">≡ Teks (*)</button>
@@ -835,6 +899,43 @@
         </div>
         <div class="preview-shell" id="out4DPreview"></div>
       </div>
+    </div>
+
+    <!-- FITUR TAMBAHAN PALING BAWAH: PEMISAH JUMLAH LINE (MULTI-SITUS) -->
+    <div class="card split-card" id="split4DCard">
+      <div class="hdr" style="margin-bottom:8px;">
+        <div>
+          <h2 class="title">✂️ Pemisah Jumlah Line 4D (Multi-Situs / Anti-Limit)</h2>
+          <p class="sub">Bagi hasil generate menjadi beberapa tabel/bagian sesuai limit situs (misal maks. 1.800 line). Tiap bagian bisa diisi nominal line berbeda-beda.</p>
+        </div>
+        <button type="button" class="btn-xs btn-ghost" id="btnResetSplitCopied">↺ Reset Tanda Salin</button>
+      </div>
+
+      <!-- Pengaturan Bagi Rata Cepat -->
+      <div class="card-sub">
+        <span class="lbl" style="color:#67e8f9;">Bagi Rata Otomatis (Isi Nominal per Bagian)</span>
+        <div class="row">
+          <input type="text" inputmode="numeric" id="inpSplitEven" value="1800" placeholder="Misal: 1800" style="width:118px; font-family:var(--mono); font-weight:800; text-align:center;" />
+          <button type="button" class="btn-sm btn-cyan" id="btnApplySplitEven">⚡ Bagi Rata</button>
+          <button type="button" class="btn-xs" data-splitpreset="1000">1.000</button>
+          <button type="button" class="btn-xs" data-splitpreset="1500">1.500</button>
+          <button type="button" class="btn-xs" data-splitpreset="1800">1.800</button>
+          <button type="button" class="btn-xs" data-splitpreset="2000">2.000</button>
+        </div>
+        <div class="sub mt8">Atau langsung ubah angka nominal di masing-masing <b>Bagian 1, Bagian 2, Bagian 3...</b> di bawah jika ingin jumlah line berbeda tiap situs.</div>
+      </div>
+
+      <!-- Status Pembagian + Tombol Tambah Bagian -->
+      <div class="split-summary-bar mt12" id="split4DSummary"></div>
+
+      <div class="row mt8">
+        <button type="button" class="btn-xs btn-cyan" id="btnAddSplitPart">+ Tambah Bagian Baru</button>
+        <button type="button" class="btn-xs btn-green hidden" id="btnAddSplitRemain">+ Masukkan Sisa ke Bagian Baru</button>
+        <button type="button" class="btn-xs btn-amber" id="btnAutoFitLastPart">🔧 Sesuaikan Bagian Terakhir</button>
+      </div>
+
+      <!-- Daftar Tabel Bagian 1, Bagian 2, dst -->
+      <div id="split4DList" class="mt12" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
@@ -1074,6 +1175,24 @@
   </div>
 </div>
 
+<!-- MODAL EDIT CEPAT 1 RESULT -->
+<div class="modal-bg" id="modalEditRes">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="hdr" style="margin-bottom:8px;">
+      <div>
+        <div style="font-weight:900; font-size:15px;" id="modalEditResTitle">✏️ Edit Result #1</div>
+        <div class="sub">Perbaiki jika ada 1 angka yang kurang pas dari hasil scan.</div>
+      </div>
+      <button type="button" class="btn-xs btn-ghost" id="btnCloseEditRes">✕</button>
+    </div>
+    <input type="text" inputmode="numeric" id="inpEditResVal" maxlength="4" placeholder="4 digit angka" style="font-family:var(--mono); font-size:20px; font-weight:900; text-align:center; letter-spacing:4px;" />
+    <div class="grid2 mt12">
+      <button type="button" class="btn-ghost" id="btnCancelEditRes">Batal</button>
+      <button type="button" class="btn-green" id="btnSaveEditRes">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
   "use strict";
@@ -1081,6 +1200,7 @@
   var STORAGE_KEY = "rumus_inti_pro_state_v22";
   var ARCHIVE_KEY = "rumus_inti_pro_archive_v22";
   var MAX_ARCHIVES = 15;
+  var MAX_RESULTS = 10;
 
   // =========================================================
   // 1. CORE FORMULAS (EXACT MATCH WITH USER'S PYTHON SCRIPTS)
@@ -1212,6 +1332,16 @@
       hmsl: new Set(), shio: new Set(), jml: new Set()
     },
 
+    order4D: "sort",
+    shuffleSalt4D: 0,
+    split4D: {
+      mode: "even", // "even" | "custom"
+      evenSize: 1800,
+      parts: [{ name: "Bagian 1", size: 1800 }],
+      copiedIdx: {}
+    },
+    editResIdx: -1,
+
     valid4D: [],
     stats4D: {},
     valid2D: [],
@@ -1262,6 +1392,14 @@
       banBijiT: Array.from(state.banBijiT),
       banBijiB: Array.from(state.banBijiB),
 
+      order4D: state.order4D,
+      shuffleSalt4D: state.shuffleSalt4D,
+      split4D: {
+        mode: state.split4D.mode,
+        evenSize: state.split4D.evenSize,
+        parts: state.split4D.parts.map(function(pt){ return { name: pt.name, size: pt.size }; })
+      },
+
       rumus2DOn: state.rumus2DOn,
       zonkEkor: state.zonkEkor,
       stages2D: Object.assign({}, state.stages2D),
@@ -1293,7 +1431,7 @@
     isHydrating = true;
     try {
       if (typeof obj.pasaran === "string") state.pasaran = obj.pasaran;
-      if (Array.isArray(obj.results)) state.results = obj.results.map(function(x){ return String(x).replace(/\D/g,"").padStart(4,"0").slice(-4); });
+      if (Array.isArray(obj.results)) state.results = obj.results.map(function(x){ return String(x).replace(/\D/g,"").padStart(4,"0").slice(-4); }).slice(0, MAX_RESULTS);
       if (obj.mode === "4D" || obj.mode === "2D") state.mode = obj.mode;
       if (typeof obj.tab4D === "string") state.tab4D = obj.tab4D;
       if (typeof obj.tab2D === "string") state.tab2D = obj.tab2D;
@@ -1324,6 +1462,19 @@
       }
       state.colBan = (obj.colBan && typeof obj.colBan === "object") ? Object.assign({}, obj.colBan) : {};
       state.customRules = Array.isArray(obj.customRules) ? obj.customRules.slice() : [];
+
+      if (obj.order4D === "sort" || obj.order4D === "shuffle") state.order4D = obj.order4D;
+      if (typeof obj.shuffleSalt4D === "number") state.shuffleSalt4D = obj.shuffleSalt4D;
+      if (obj.split4D && typeof obj.split4D === "object") {
+        state.split4D = {
+          mode: obj.split4D.mode === "custom" ? "custom" : "even",
+          evenSize: Math.max(1, parseInt(obj.split4D.evenSize, 10) || 1800),
+          parts: Array.isArray(obj.split4D.parts) && obj.split4D.parts.length
+            ? obj.split4D.parts.map(function(pt, i){ return { name: pt.name || ("Bagian " + (i+1)), size: Math.max(1, parseInt(pt.size, 10) || 1800) }; })
+            : [{ name: "Bagian 1", size: 1800 }],
+          copiedIdx: {}
+        };
+      }
 
       if (typeof obj.rumus2DOn === "boolean") state.rumus2DOn = obj.rumus2DOn;
       if (obj.zonkEkor === null || typeof obj.zonkEkor === "number") state.zonkEkor = obj.zonkEkor;
@@ -1506,7 +1657,7 @@
     } else {
       out = cleaned.match(/\b\d{4}\b/g) || [];
     }
-    return out.slice(0, 30);
+    return out.slice(0, MAX_RESULTS);
   }
 
   // =========================================================
@@ -1716,6 +1867,125 @@
     }
   }
 
+  function buildEvenSplitParts(total, chunkSize) {
+    var sz = Math.max(1, parseInt(chunkSize, 10) || 1800);
+    if (total <= 0) return [{ name: "Bagian 1", size: sz }];
+    var parts = [];
+    var rem = total;
+    var idx = 1;
+    while (rem > 0) {
+      var take = Math.min(sz, rem);
+      parts.push({ name: "Bagian " + idx, size: take });
+      rem -= take;
+      idx++;
+    }
+    return parts;
+  }
+
+  function getComputedSplitSlices() {
+    var total = state.valid4D.length;
+    var sp = state.split4D;
+    if (sp.mode === "even") {
+      sp.parts = buildEvenSplitParts(total, sp.evenSize);
+    } else if (!sp.parts || !sp.parts.length) {
+      sp.parts = [{ name: "Bagian 1", size: Math.min(1800, total || 1800) }];
+    }
+
+    var slices = [];
+    var cursor = 0;
+    for (var i = 0; i < sp.parts.length; i++) {
+      var req = Math.max(0, parseInt(sp.parts[i].size, 10) || 0);
+      var start = cursor;
+      var end = Math.min(total, cursor + req);
+      var arr = state.valid4D.slice(start, end);
+      slices.push({
+        idx: i,
+        name: sp.parts[i].name || ("Bagian " + (i + 1)),
+        reqSize: req,
+        start: start,
+        end: end,
+        lines: arr
+      });
+      cursor = end;
+    }
+    return { slices: slices, used: cursor, remaining: Math.max(0, total - cursor), total: total };
+  }
+
+  function renderSplitPreviewHtml(arr) {
+    if (!arr.length) return "<span style='color:#64748b;'>(Kosong — tidak ada line di bagian ini)</span>";
+    if (arr.length <= 50) return renderRawTokens(arr);
+    var head = arr.slice(0, 20);
+    var tail = arr.slice(-20);
+    var mid = arr.length - 40;
+    return renderRawTokens(head) +
+      " <span style='color:#67e8f9;font-weight:800;display:inline-block;padding:0 6px;'>⋯ +" + fmtNum(mid) + " line lainnya ⋯</span> " +
+      renderRawTokens(tail);
+  }
+
+  function renderSplit4D() {
+    var sp = state.split4D;
+    var inpEven = $("inpSplitEven");
+    if (inpEven && document.activeElement !== inpEven) inpEven.value = String(sp.evenSize);
+
+    var info = getComputedSplitSlices();
+    var sumEl = $("split4DSummary");
+    var remBtn = $("btnAddSplitRemain");
+
+    if (info.total === 0) {
+      sumEl.className = "split-summary-bar warn mt12";
+      sumEl.innerHTML = "<span>Belum ada line 4D untuk dipisah (0 Line).</span>";
+      remBtn.classList.add("hidden");
+      $("split4DList").innerHTML = "";
+      return;
+    }
+
+    var modeTag = sp.mode === "even" ? ("Bagi Rata (" + fmtNum(sp.evenSize) + "/bagian)") : "Custom per Bagian";
+    if (info.remaining > 0) {
+      sumEl.className = "split-summary-bar warn mt12";
+      sumEl.innerHTML =
+        "<span>Mode: <b>" + modeTag + "</b> &bull; Terbagi: <b>" + fmtNum(info.used) + " / " + fmtNum(info.total) + " line</b></span>" +
+        "<span>⚠️ Sisa belum terbagi: <b>" + fmtNum(info.remaining) + " line</b></span>";
+      remBtn.textContent = "+ Masukkan Sisa (" + fmtNum(info.remaining) + " Line)";
+      remBtn.classList.remove("hidden");
+    } else {
+      sumEl.className = "split-summary-bar ok mt12";
+      sumEl.innerHTML =
+        "<span>Mode: <b>" + modeTag + "</b> &bull; <b>" + info.slices.length + " Bagian</b></span>" +
+        "<span>✅ Semua <b>" + fmtNum(info.total) + " line</b> sudah terbagi rapi</span>";
+      remBtn.classList.add("hidden");
+    }
+
+    var orderBadge = state.order4D === "shuffle" ? "Acak" : "Urut";
+    $("split4DList").innerHTML = info.slices.map(function(sl) {
+      var isCopied = !!sp.copiedIdx[sl.idx];
+      var count = sl.lines.length;
+      var rangeTxt = count > 0 ? ("Line #" + fmtNum(sl.start + 1) + " – #" + fmtNum(sl.end)) : "Belum kebagian line";
+      var overNote = (sl.reqSize > count && count > 0) ? (" <span style='color:#fcd34d;'>(otomatis ambil sisa " + fmtNum(count) + ")</span>") : "";
+      var delBtn = info.slices.length > 1 ? "<button type='button' class='btn-xs btn-red' data-splitdel='" + sl.idx + "'>✕</button>" : "";
+      return "<div class='split-part" + (isCopied ? " copied" : "") + "'>" +
+        "<div class='split-part-hdr'>" +
+          "<div class='split-part-title'>" +
+            "<span>📋 Bagian " + (sl.idx + 1) + "</span>" +
+            "<span class='split-range'>(" + rangeTxt + " &bull; " + orderBadge + ")</span>" +
+            (isCopied ? "<span class='split-copied-badge'>✓ Sudah Disalin</span>" : "") +
+          "</div>" +
+          "<div class='row'>" +
+            "<span style='font-size:11.5px;color:var(--muted);'>Nominal:</span>" +
+            "<input type='text' inputmode='numeric' class='split-num-inp' data-splitsize='" + sl.idx + "' value='" + sl.reqSize + "' />" +
+            "<span style='font-size:11.5px;color:var(--muted);'>line</span>" +
+            delBtn +
+          "</div>" +
+        "</div>" +
+        "<div style='font-size:11.5px;color:#94a3b8;'>Terisi: <b style='color:#6ee7b7;'>" + fmtNum(count) + " line</b>" + overNote + "</div>" +
+        "<div class='split-preview'>" + renderSplitPreviewHtml(sl.lines) + "</div>" +
+        "<div class='row'>" +
+          "<button type='button' class='btn-xs " + (isCopied ? "btn-green" : "btn-blue") + "' data-splitcopy='" + sl.idx + "'>📋 Salin Bagian " + (sl.idx + 1) + " (" + fmtNum(count) + " Line)</button>" +
+          "<button type='button' class='btn-xs btn-cyan' data-splitdl='" + sl.idx + "'>⬇️ Unduh .TXT Bagian " + (sl.idx + 1) + "</button>" +
+        "</div>" +
+      "</div>";
+    }).join("");
+  }
+
   function recalculate4D() {
     try {
       var t0 = performance.now();
@@ -1732,8 +2002,13 @@
         else counts[r.bucket] = (counts[r.bucket] || 0) + 1;
       }
       var dt = Math.max(1, Math.round(performance.now() - t0));
-      state.valid4D = valid;
+      var seed4D = (ctx.hasLatest ? parseInt(ctx.latest, 10) : 1234) + state.shuffleSalt4D * 1009;
+      var display4D = state.order4D === "shuffle" ? seededShuffle(valid, seed4D) : valid;
+      state.valid4D = display4D;
       state.stats4D = counts;
+
+      $("btn4DOrderSort").className = "btn-xs" + (state.order4D === "sort" ? " btn-green" : "");
+      $("btn4DOrderShuffle").className = "btn-xs" + (state.order4D === "shuffle" ? " btn-green" : "");
 
       var pct = ((valid.length / 10000) * 100).toFixed(2).replace(".", ",");
       $("badge4D").textContent = fmtNum(valid.length) + " Line";
@@ -1774,6 +2049,7 @@
       });
       $("stats4DBox").innerHTML = html;
 
+      renderSplit4D();
       updateCustom4DSummary();
       updateBbfs4DPreview();
       updateRBPreview();
@@ -2146,7 +2422,7 @@
     box.innerHTML = state.results.map(function(r, idx) {
       return "<div class='chip" + (idx === 0 ? " latest" : "") + "'>" +
         "<span class='idx'>#" + (idx + 1) + (idx === 0 ? " Baru" : "") + "</span>" +
-        "<span>" + r + "</span>" +
+        "<span class='rval' data-editres='" + idx + "' title='Ketuk untuk edit angka'>" + r + "</span>" +
         "<button type='button' data-delres='" + idx + "'>✕</button></div>";
     }).join("");
   }
@@ -2550,7 +2826,7 @@
   }
 
   // =========================================================
-  // 9. IMAGE SCANNING v2.4 (KUNCI KOLOM SETELAH PERIODE + ANTI-FOOTER)
+  // 9. IMAGE SCANNING v2.6 (PRESISI 7 vs 1 + HK-2415 + WAJIB 10 RESULT)
   // =========================================================
   function loadTesseract() {
     return new Promise(function(resolve, reject) {
@@ -2576,58 +2852,68 @@
     });
   }
 
-  // Preprocess dark-mode screenshots using max(R,G,B) so dim orange/gold digits become crisp pitch-black on pure white
-  function preprocessImageForOCR(file) {
+  function loadImageFromFile(file) {
     return new Promise(function(resolve, reject) {
       var url = URL.createObjectURL(file);
       var img = new Image();
-      img.onload = function() {
-        try {
-          var scale = img.width < 900 ? 2 : (img.width < 1300 ? 1.5 : 1);
-          var w = Math.min(1800, Math.round(img.width * scale));
-          var h = Math.round(img.height * (w / img.width));
-          var canvas = document.createElement("canvas");
-          canvas.width = w; canvas.height = h;
-          var ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          var imgData = ctx.getImageData(0, 0, w, h);
-          var d = imgData.data;
-
-          var sumLum = 0, sampleCount = 0;
-          for (var i = 0; i < d.length; i += 64) {
-            sumLum += (d[i] + d[i+1] + d[i+2]) / 3;
-            sampleCount++;
-          }
-          var isDark = (sumLum / Math.max(1, sampleCount)) < 128;
-
-          for (var p = 0; p < d.length; p += 4) {
-            var r = d[p], g = d[p+1], b = d[p+2];
-            var val;
-            if (isDark) {
-              var peak = Math.max(r, g, b);
-              var stretched = (peak - 52) * (255 / 108);
-              if (stretched < 0) stretched = 0;
-              if (stretched > 255) stretched = 255;
-              val = 255 - stretched;
-            } else {
-              var lum = 0.299 * r + 0.587 * g + 0.114 * b;
-              var st2 = (lum - 90) * (255 / 110);
-              val = st2 < 0 ? 0 : (st2 > 255 ? 255 : st2);
-            }
-            d[p] = d[p+1] = d[p+2] = val;
-            d[p+3] = 255;
-          }
-          ctx.putImageData(imgData, 0, 0);
-          URL.revokeObjectURL(url);
-          resolve({ dataUrl: canvas.toDataURL("image/png"), width: w, height: h });
-        } catch (err) {
-          URL.revokeObjectURL(url);
-          reject(err);
-        }
-      };
+      img.onload = function() { resolve({ img: img, url: url }); };
       img.onerror = function() { URL.revokeObjectURL(url); reject(new Error("Gagal membaca file gambar")); };
       img.src = url;
     });
+  }
+
+  // Preprocess full image or cropped column:
+  // Uses lower ink threshold on dark backgrounds (peak 36..126) so thin horizontal top bars on '7' stay thick & solid!
+  function renderPreprocessedCanvas(img, cropBox, scaleOverride) {
+    var sx = cropBox ? Math.max(0, Math.floor(cropBox.x0)) : 0;
+    var sy = cropBox ? Math.max(0, Math.floor(cropBox.y0)) : 0;
+    var sw = cropBox ? Math.min(img.width - sx, Math.ceil(cropBox.x1 - sx)) : img.width;
+    var sh = cropBox ? Math.min(img.height - sy, Math.ceil(cropBox.y1 - sy)) : img.height;
+    if (sw < 10) sw = img.width;
+    if (sh < 10) sh = img.height;
+
+    var scale = scaleOverride || (sw < 900 ? 2.2 : (sw < 1400 ? 1.8 : 1.25));
+    var maxW = cropBox ? 1400 : 2200;
+    var w = Math.min(maxW, Math.round(sw * scale));
+    var h = Math.round(sh * (w / sw));
+
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+    var imgData = ctx.getImageData(0, 0, w, h);
+    var d = imgData.data;
+
+    var sumLum = 0, sampleCount = 0;
+    for (var i = 0; i < d.length; i += 64) {
+      sumLum += (d[i] + d[i+1] + d[i+2]) / 3;
+      sampleCount++;
+    }
+    var isDark = (sumLum / Math.max(1, sampleCount)) < 128;
+
+    for (var p = 0; p < d.length; p += 4) {
+      var r = d[p], g = d[p+1], b = d[p+2];
+      var val;
+      if (isDark) {
+        var peak = Math.max(r, g, b);
+        // Gentle low threshold preserves thin anti-aliased top bars on '7' & orange/gold digits!
+        var stretched = (peak - 36) * (255 / 92);
+        if (stretched < 0) stretched = 0;
+        if (stretched > 255) stretched = 255;
+        val = 255 - stretched;
+      } else {
+        var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        var st2 = (lum - 85) * (255 / 115);
+        val = st2 < 0 ? 0 : (st2 > 255 ? 255 : st2);
+      }
+      d[p] = d[p+1] = d[p+2] = val;
+      d[p+3] = 255;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return { dataUrl: canvas.toDataURL("image/png"), width: w, height: h, scaleX: w / sw, scaleY: h / sh };
   }
 
   function detectPasaranFromText(text) {
@@ -2639,6 +2925,10 @@
     var m2 = text.match(/Pola\s+Dasar\s+([A-Za-z0-9\s\-]{2,28})/i);
     if (m2 && m2[1]) {
       return m2[1].split(/\r?\n/)[0].replace(/[^A-Za-z0-9\s\-]/g, "").trim().toUpperCase();
+    }
+    var m3 = text.match(/togel\s+([A-Za-z]{2,16})\s+hari\s+ini/i);
+    if (m3 && m3[1]) {
+      return m3[1].trim().toUpperCase();
     }
     return "";
   }
@@ -2655,11 +2945,11 @@
     return gaps[Math.floor(gaps.length / 2)];
   }
 
-  // Coordinate-based column clustering v2.4:
-  // 1) Cuts off top above header & bottom at/below Copyright footer
-  // 2) Rejects hyphenated date tokens (06-12-) so Tanggal NEVER becomes a 4D column
-  // 3) Locks column RIGHT AFTER Periode (and/or under "Angka" header), ignoring everything left of Periode
-  // 4) Trims stray bottom year/footer tokens using Periode row Y bounds & row-spacing consistency
+  // Coordinate-based column clustering v2.6:
+  // - Supports BOTH numeric Periode ("1259", "1958") AND prefixed Periode ("HK-2415", "SGP-1024")
+  // - Cuts off top above header & bottom at/below Copyright OR repeated bottom header ("Tanggal / Result")
+  // - Locks column immediately after Periode (or under "Angka"/"Result"), discarding everything left of Periode
+  // - Returns exact column bbox so Pass-2 High-Res Digits-Only Crop can re-read condensed digits (7 vs 1)!
   function extractColumnsFromOCR(ocrData, imgWidth, imgHeight) {
     var words = (ocrData && Array.isArray(ocrData.words)) ? ocrData.words : [];
     var tol = Math.max(22, imgWidth * 0.068);
@@ -2669,7 +2959,7 @@
     var tableMinY = 0;
     var tableMaxY = imgHeight || 999999;
 
-    // Pass 1: Detect header anchors & footer copyright cutoff
+    // Pass 1: Detect top header anchors & bottom footer / repeated header bar cutoff
     for (var i = 0; i < words.length; i++) {
       var wtRaw = String(words[i].text || "").trim();
       var wt = wtRaw.toLowerCase().replace(/[^a-z0-9©]/g, "");
@@ -2677,43 +2967,60 @@
       if (!bb) continue;
       var cx = (bb.x0 + bb.x1) / 2;
 
-      // Footer cutoff (only consider words in lower 35% of image)
-      if (imgHeight && bb.y0 > imgHeight * 0.55) {
-        if (wt === "copyright" || wt === "reserved" || wt === "rights" || wtRaw.indexOf("©") !== -1) {
+      // Footer / bottom repeated header cutoff (only in bottom 30% of image)
+      if (imgHeight && bb.y0 > imgHeight * 0.68) {
+        if (wt === "copyright" || wt === "reserved" || wt === "rights" || wtRaw.indexOf("©") !== -1 || wt === "tanggal" || wt === "periode" || wt === "result") {
           if (bb.y0 - 6 < tableMaxY) tableMaxY = bb.y0 - 6;
           continue;
         }
       }
 
-      if (wt === "periode" || wt === "period") {
-        headerPeriodeX = cx;
-        if (bb.y1 > tableMinY) tableMinY = bb.y1;
-      } else if (wt === "angka" || wt === "result") {
-        // Leftmost "Angka" is always Prize 1 (before "Angka Keluar 2")
-        if (headerAngkaX === null || cx < headerAngkaX) {
-          headerAngkaX = cx;
+      // Top header words (upper 60% of image)
+      if (!imgHeight || bb.y0 <= imgHeight * 0.6) {
+        if (wt === "periode" || wt === "period") {
+          headerPeriodeX = cx;
+          if (bb.y1 > tableMinY) tableMinY = bb.y1;
+        } else if (wt === "angka" || wt === "result") {
+          if (headerAngkaX === null || cx < headerAngkaX) headerAngkaX = cx;
+          if (bb.y1 > tableMinY) tableMinY = bb.y1;
+        } else if (wt === "tanggal" || wt === "hari") {
+          if (bb.y1 > tableMinY) tableMinY = bb.y1;
         }
-        if (bb.y1 > tableMinY) tableMinY = bb.y1;
-      } else if (wt === "tanggal" || wt === "hari") {
-        if (bb.y1 > tableMinY) tableMinY = bb.y1;
       }
     }
 
-    // Pass 2: Collect ONLY pure digit tokens inside [tableMinY, tableMaxY]
-    // Explicitly REJECT tokens containing '-', '/', ':', '.' (kills "06-12-", "06-12-2026", "23:54", "18.43")
+    // Pass 2: Collect pure digit tokens + prefixed Periode tokens ("HK-2415") inside [tableMinY, tableMaxY]
     var tokens = [];
+    var detectedPrefixPas = "";
     for (var j = 0; j < words.length; j++) {
       var raw = String(words[j].text || "").trim();
+      var b = words[j].bbox;
+      if (!b) continue;
+      if (tableMinY > 0 && b.y0 < tableMinY - 8) continue;
+      if (b.y1 > tableMaxY + 4) continue;
+
+      // Check prefixed Periode like "HK-2415", "SGP-1042"
+      var mp = raw.match(/^([A-Za-z]{2,6})-(\d{3,5})$/);
+      if (mp) {
+        if (!detectedPrefixPas) detectedPrefixPas = mp[1].toUpperCase();
+        tokens.push({
+          val: mp[2], is4D: false, isPrefixedPeriode: true,
+          x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2,
+          x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1
+        });
+        continue;
+      }
+
+      // Reject dates & times containing '-', '/', ':', '.'
       if (/[-/:.,]/.test(raw)) continue;
       var m = raw.match(/^[\|\[\(\s]*(\d{3,5})[\|\]\)\s]*$/);
       if (!m) continue;
       var val = m[1];
-      var b = words[j].bbox;
-      if (!b) continue;
-      var cy = (b.y0 + b.y1) / 2;
-      if (tableMinY > 0 && b.y0 < tableMinY - 8) continue;
-      if (b.y1 > tableMaxY + 4) continue;
-      tokens.push({ val: val, is4D: val.length === 4, x: (b.x0 + b.x1) / 2, y: cy });
+      tokens.push({
+        val: val, is4D: val.length === 4, isPrefixedPeriode: false,
+        x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2,
+        x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1
+      });
     }
 
     // Pass 3: Cluster tokens into vertical columns by X center
@@ -2733,70 +3040,57 @@
       }
     });
 
-    // Normalize each cluster: sort top-to-bottom & deduplicate same Y row
     var rawCols = [];
     clusters.forEach(function(c) {
       c.items.sort(function(a, b) { return a.y - b.y; });
       var dedup = [], lastY = -999;
       c.items.forEach(function(it) {
-        if (Math.abs(it.y - lastY) > 12) {
-          dedup.push(it);
-          lastY = it.y;
-        }
+        if (Math.abs(it.y - lastY) > 12) { dedup.push(it); lastY = it.y; }
       });
       if (dedup.length < 3) return;
       var valsAll = dedup.map(function(it){ return it.val; });
-      if (isYearColumn(valsAll)) return; // Discard year column (2026, 2026...)
-      rawCols.push({ avgX: c.avgX, items: dedup, valsAll: valsAll });
+      if (isYearColumn(valsAll)) return;
+      var hasPrefixed = dedup.some(function(it){ return it.isPrefixedPeriode; });
+      rawCols.push({ avgX: c.avgX, items: dedup, valsAll: valsAll, hasPrefixed: hasPrefixed });
     });
     rawCols.sort(function(a, b) { return a.avgX - b.avgX; });
 
-    // Pass 4: Identify the Periode column anchor (by sequential numbers OR "Periode" header)
+    // Pass 4: Identify the Periode column anchor
     var periodeCol = null;
     for (var k = 0; k < rawCols.length; k++) {
       var col = rawCols[k];
       var bySeq = isSequentialPeriode(col.valsAll);
-      var byHdr = (headerPeriodeX !== null && Math.abs(col.avgX - headerPeriodeX) <= tol * 1.25);
-      if (bySeq || byHdr) {
+      var byHdr = (headerPeriodeX !== null && Math.abs(col.avgX - headerPeriodeX) <= tol * 1.35);
+      if (col.hasPrefixed || bySeq || byHdr) {
         periodeCol = col;
         break;
       }
     }
 
-    // Determine strict table row Y ceiling from Periode column (prevents stray bottom copyright year!)
     var rowMaxY = tableMaxY;
     var refRowGap = 60;
     if (periodeCol) {
       var pYs = periodeCol.items.map(function(it){ return it.y; });
       refRowGap = calcMedianGap(pYs);
-      // Trim any stray item inside periodeCol itself that jumps > 1.65 * refRowGap
       while (periodeCol.items.length > 3) {
         var nP = periodeCol.items.length;
         if ((periodeCol.items[nP - 1].y - periodeCol.items[nP - 2].y) > refRowGap * 1.65) {
           periodeCol.items.pop();
-        } else {
-          break;
-        }
+        } else { break; }
       }
       var lastPY = periodeCol.items[periodeCol.items.length - 1].y;
       rowMaxY = Math.min(rowMaxY, lastPY + refRowGap * 0.55);
     }
 
-    // Pass 5: Build CLEAN result-only columns
-    // If Periode exists -> ONLY take columns strictly to the RIGHT of Periode!
+    // Pass 5: Build CLEAN result-only columns strictly RIGHT of Periode, capped at MAX_RESULTS (10)
     var resultCols = [];
     rawCols.forEach(function(col) {
       if (periodeCol) {
         if (col === periodeCol) return;
-        if (col.avgX <= periodeCol.avgX + tol * 0.35) return; // Discard everything LEFT of Periode (Tanggal, Tahun, etc.)
+        if (col.avgX <= periodeCol.avgX + tol * 0.35) return;
       }
+      var cleanItems = col.items.filter(function(it) { return it.is4D && it.y <= rowMaxY; });
 
-      // Keep only pure 4-digit items within table Y bounds
-      var cleanItems = col.items.filter(function(it) {
-        return it.is4D && it.y <= rowMaxY;
-      });
-
-      // Also guard against a stray bottom item (e.g. copyright year "2026") separated by large vertical gap
       if (cleanItems.length >= 4) {
         var colGap = calcMedianGap(cleanItems.map(function(it){ return it.y; }));
         while (cleanItems.length > 3) {
@@ -2804,11 +3098,8 @@
           var prevIt = cleanItems[cleanItems.length - 2];
           var gap = lastIt.y - prevIt.y;
           var isStrayYear = (parseInt(lastIt.val, 10) >= 2014 && parseInt(lastIt.val, 10) <= 2035);
-          if (gap > colGap * 1.6 || (isStrayYear && gap > colGap * 1.25)) {
-            cleanItems.pop();
-          } else {
-            break;
-          }
+          if (gap > colGap * 1.6 || (isStrayYear && gap > colGap * 1.25)) cleanItems.pop();
+          else break;
         }
       }
 
@@ -2816,29 +3107,39 @@
       var vals4 = cleanItems.map(function(it){ return it.val; });
       if (isYearColumn(vals4) || isSequentialPeriode(vals4)) return;
 
+      // Compute tight column bbox for Pass-2 high-res digit crop (only top 10 rows!)
+      var topItems = cleanItems.slice(0, MAX_RESULTS);
+      var minX = Math.min.apply(null, topItems.map(function(it){ return it.x0; }));
+      var maxX = Math.max.apply(null, topItems.map(function(it){ return it.x1; }));
+      var minY = Math.min.apply(null, topItems.map(function(it){ return it.y0; }));
+      var maxY = Math.max.apply(null, topItems.map(function(it){ return it.y1; }));
+      // If periodeCol has row 10 lower than topItems (in case 1 row was missed in Pass 1!), expand maxY to cover row 10!
+      if (periodeCol && periodeCol.items.length >= 10) {
+        var p10y = periodeCol.items[9].y1;
+        if (p10y > maxY) maxY = p10y;
+        var p1y = periodeCol.items[0].y0;
+        if (p1y < minY) minY = p1y;
+      }
+
       resultCols.push({
         avgX: col.avgX,
-        values: vals4.slice(0, 15),
+        values: vals4.slice(0, MAX_RESULTS),
+        bbox: { x0: minX, x1: maxX, y0: minY, y1: maxY },
         isPeriode: false,
         label: ""
       });
     });
 
-    // Label clean result columns accurately (Prize 1, Keluar 2, Keluar 3...)
     resultCols.forEach(function(col, idx) {
       col.label = idx === 0 ? "Angka / Prize 1" : ("Keluar " + (idx + 1));
     });
 
-    // Choose the exact target column following user's rule:
-    // 1) If Periode found -> FIRST column immediately after Periode (idx 0, which is also under "Angka")
-    // 2) Else if "Angka"/"Result" header found -> column closest to headerAngkaX
-    // 3) Else if multiple columns without Periode -> rightmost/last column (bagian belakang)
     var chosenIdx = -1;
     if (resultCols.length === 1) {
       chosenIdx = 0;
     } else if (resultCols.length > 1) {
       if (periodeCol) {
-        chosenIdx = 0; // Right after Periode = Angka (Prize 1)
+        chosenIdx = 0;
       } else if (headerAngkaX !== null) {
         var bestD = tol * 2;
         for (var m = 0; m < resultCols.length; m++) {
@@ -2847,7 +3148,7 @@
         }
         if (chosenIdx === -1) chosenIdx = 0;
       } else {
-        chosenIdx = resultCols.length - 1; // Single-row rightmost column fallback
+        chosenIdx = resultCols.length - 1;
       }
     }
 
@@ -2855,7 +3156,8 @@
       cols: resultCols,
       chosenIdx: chosenIdx,
       hasPeriode: !!periodeCol,
-      periodeRange: periodeCol ? (periodeCol.valsAll[0] + "–" + periodeCol.valsAll[periodeCol.valsAll.length - 1]) : ""
+      detectedPrefixPas: detectedPrefixPas,
+      periodeRange: periodeCol ? (periodeCol.valsAll[0] + "–" + periodeCol.valsAll[Math.min(MAX_RESULTS, periodeCol.valsAll.length) - 1]) : ""
     };
   }
 
@@ -2863,6 +3165,43 @@
     var d = String(x || "").replace(/\D/g, "");
     if (!d) return "";
     return d.padStart(4, "0").slice(-4);
+  }
+
+  // Pass-2 High-Res Digits-Only Refinement on cropped Result column (fixes thin '7' vs '1' & recovers missed rows!)
+  async function refineColumnWithHighResOCR(T, origImg, colBbox, pass1ScaleX, pass1ScaleY) {
+    if (!colBbox || !origImg) return null;
+    try {
+      var padX = Math.max(14, (colBbox.x1 - colBbox.x0) * 0.32);
+      var padY = 18;
+      var origCrop = {
+        x0: (colBbox.x0 - padX) / pass1ScaleX,
+        x1: (colBbox.x1 + padX) / pass1ScaleX,
+        y0: (colBbox.y0 - padY) / pass1ScaleY,
+        y1: (colBbox.y1 + padY) / pass1ScaleY
+      };
+      var cropPrep = renderPreprocessedCanvas(origImg, origCrop, 3.0);
+      var worker = await T.createWorker("eng");
+      try {
+        await worker.setParameters({
+          tessedit_char_whitelist: "0123456789",
+          tessedit_pageseg_mode: "6"
+        });
+        var res = await worker.recognize(cropPrep.dataUrl);
+        var txt = (res && res.data && res.data.text) ? res.data.text : "";
+        var lines = txt.split(/\r?\n/);
+        var found = [];
+        lines.forEach(function(ln) {
+          var digits = ln.replace(/\D/g, "");
+          if (digits.length === 4) found.push(digits);
+        });
+        return found.slice(0, MAX_RESULTS);
+      } finally {
+        await worker.terminate();
+      }
+    } catch (err) {
+      console.warn("Pass-2 refine skipped:", err);
+      return null;
+    }
   }
 
   async function scanImageFile(file) {
@@ -2877,21 +3216,22 @@
 
     try {
       if (apiKey) {
-        st.textContent = "🤖 Memindai tabel (Mode Presisi Kolom AI Vision)...";
+        st.textContent = "🤖 Memindai 10 result terbaru (AI Vision Presisi)...";
         var b64 = await fileToBase64(file);
         var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
         var promptText =
-          "Kamu membaca screenshot tabel History Nomor togel. Baca tabel baris demi baris dari ATAS (tanggal terbaru) ke BAWAH (tanggal terlama).\n" +
+          "Kamu membaca screenshot tabel History Nomor togel. Baca tabel baris demi baris dari ATAS (tanggal terbaru) ke BAWAH dan ambil MAKSIMAL 10 BARIS TERATAS SAJA.\n" +
           "ATURAN SANGAT PENTING:\n" +
-          "1. Ambil nama pasaran dari judul (misal 'History Nomor MONGOLIA' -> 'MONGOLIA', 'History Nomor TAIWAN LOTTO' -> 'TAIWAN LOTTO').\n" +
-          "2. ABAIKAN teks footer di bawah tabel seperti '© Copyright 2014 - 2026 . All Rights Reserved.' — JANGAN pernah memasukkan tahun 2014 atau 2026 sebagai baris hasil!\n" +
-          "3. Pisahkan kolom secara ketat pada tiap baris tabel:\n" +
-          "   - periode: angka pada kolom 'Periode' (biasanya berurutan turun seperti 1958, 1957 atau 1259, 1258). JANGAN masukkan nomor periode ke field 'angka'.\n" +
-          "   - angka: HANYA angka 4 digit pada kolom tepat setelah Periode / kolom 'Angka' (Prize 1). JANGAN ambil dari kolom Tanggal, Periode, 'Angka Keluar 2', atau 'Angka Keluar 3'.\n" +
-          "   - keluar2: angka 4 digit dari kolom 'Angka Keluar 2' jika ada, jika tidak ada isi \"\".\n" +
-          "   - keluar3: angka 4 digit dari kolom 'Angka Keluar 3' jika ada, jika tidak ada isi \"\".\n" +
-          "4. Pertahankan angka 0 di depan (contoh '0763', '0647').\n" +
-          "Balas HANYA JSON valid: {\"pasaran\":\"NAMA\",\"rows\":[{\"periode\":\"1259\",\"angka\":\"8007\",\"keluar2\":\"0647\",\"keluar3\":\"6296\"}]}";
+          "1. Ambil nama pasaran dari judul atau awalan periode (misal 'History Nomor MONGOLIA' -> 'MONGOLIA', 'HK-2415' -> 'HK').\n" +
+          "2. ABAIKAN teks footer di bawah tabel seperti '© Copyright 2014 - 2026' atau header bawah yang berulang.\n" +
+          "3. Teliti sangat cermat angka 7 vs 1 (jangan sampai angka 7 terbaca 1, contoh '7353' bukan '1353', '4877' bukan '4811').\n" +
+          "4. Pisahkan kolom secara ketat pada tiap baris (maksimal 10 baris teratas):\n" +
+          "   - periode: nilai kolom 'Periode' (misal '1259' atau 'HK-2415').\n" +
+          "   - angka: HANYA angka 4 digit pada kolom tepat setelah Periode / kolom 'Angka' atau 'Result' (Prize 1).\n" +
+          "   - keluar2: angka 4 digit kolom 'Angka Keluar 2' jika ada, selain itu \"\".\n" +
+          "   - keluar3: angka 4 digit kolom 'Angka Keluar 3' jika ada, selain itu \"\".\n" +
+          "5. Pertahankan angka 0 di depan (contoh '0479', '0578', '0025').\n" +
+          "Balas HANYA JSON valid: {\"pasaran\":\"NAMA\",\"rows\":[{\"periode\":\"HK-2415\",\"angka\":\"5008\",\"keluar2\":\"\",\"keluar3\":\"\"}]}";
 
         var resp = await fetch(endpoint, {
           method: "POST",
@@ -2917,11 +3257,11 @@
             $("inpPasaran").value = state.pasaran;
           }
 
-          var rows = Array.isArray(parsed.rows) ? parsed.rows : [];
+          var rows = Array.isArray(parsed.rows) ? parsed.rows.slice(0, MAX_RESULTS) : [];
           var colPer = [], colP1 = [], colP2 = [], colP3 = [];
           rows.forEach(function(r) {
             var p1 = clean4D(r.angka);
-            var per = clean4D(r.periode);
+            var per = String(r.periode || "").trim();
             var p2 = clean4D(r.keluar2);
             var p3 = clean4D(r.keluar3);
             if (per) colPer.push(per);
@@ -2931,83 +3271,98 @@
           });
 
           if (!colP1.length && Array.isArray(parsed.results)) {
-            colP1 = parsed.results.map(clean4D).filter(Boolean);
+            colP1 = parsed.results.map(clean4D).filter(Boolean).slice(0, MAX_RESULTS);
           }
 
           if (colP1.length) {
+            colP1 = colP1.slice(0, MAX_RESULTS);
+            colP2 = colP2.slice(0, MAX_RESULTS);
+            colP3 = colP3.slice(0, MAX_RESULTS);
+
             var builtCols = [];
             builtCols.push({ label: "Angka / Prize 1", values: colP1, isPeriode: isSequentialPeriode(colP1) });
             if (colP2.length >= 3) builtCols.push({ label: "Keluar 2", values: colP2, isPeriode: isSequentialPeriode(colP2) });
             if (colP3.length >= 3) builtCols.push({ label: "Keluar 3", values: colP3, isPeriode: isSequentialPeriode(colP3) });
 
             var pick = 0;
-            if (builtCols[0].isPeriode && builtCols.length > 1 && !builtCols[1].isPeriode) {
-              pick = 1;
-            }
+            if (builtCols[0].isPeriode && builtCols.length > 1 && !builtCols[1].isPeriode) pick = 1;
 
             state.scannedCols = builtCols;
             state.activeScanColIdx = pick;
-            state.results = builtCols[pick].values.slice();
+            state.results = builtCols[pick].values.slice(0, MAX_RESULTS);
             renderScanColsBar();
             onResultsUpdated();
 
-            var skippedNote = [];
-            if (colPer.length) skippedNote.push("Periode " + colPer[0] + "–" + colPer[colPer.length - 1]);
-            if (colP2.length) skippedNote.push("Keluar 2");
-            if (colP3.length) skippedNote.push("Keluar 3");
-            st.textContent = "✅ AI Vision (" + (state.pasaran || "Pasaran") + "): " + state.results.length + " result dari kolom Angka (Prize 1)" +
-              (skippedNote.length ? " • " + skippedNote.join(" & ") + " diabaikan." : ".");
-            showToast("Scan AI sukses: " + state.results.length + " result (Prize 1)");
+            st.textContent = "✅ AI Vision (" + (state.pasaran || "Pasaran") + "): " + state.results.length + " result terbaru dari kolom Angka (Prize 1).";
+            showToast("Scan AI sukses: " + state.results.length + " result terbaru");
             return;
           }
         }
       }
 
-      // Free Browser OCR v2.4 (Dark-Mode MaxRGB + Lock Column After Periode + Footer Cutoff)
-      st.textContent = "🎨 Mempertajam teks oranye/gelap untuk OCR...";
-      var prep = await preprocessImageForOCR(file);
+      // Free Browser OCR v2.6 (2-Pass High-Res Digits-Only Refinement)
+      st.textContent = "🎨 Mempertajam teks & palang angka 7 untuk OCR...";
+      var loaded = await loadImageFromFile(file);
+      try {
+        var prep = renderPreprocessedCanvas(loaded.img, null, null);
 
-      st.textContent = "🔍 Memuat mesin OCR gratis (Tesseract.js)...";
-      var T = await loadTesseract();
-      st.textContent = "🔍 Mengunci kolom setelah Periode (±5–10 detik)...";
-      var out = await T.recognize(prep.dataUrl, "eng");
-      var text = (out && out.data && out.data.text) ? out.data.text : "";
+        st.textContent = "🔍 Memuat mesin OCR gratis (Tesseract.js)...";
+        var T = await loadTesseract();
+        st.textContent = "🔍 Tahap 1/2: Mendeteksi kolom setelah Periode...";
+        var out = await T.recognize(prep.dataUrl, "eng");
+        var text = (out && out.data && out.data.text) ? out.data.text : "";
 
-      var detectedPas = detectPasaranFromText(text);
-      if (detectedPas) {
-        state.pasaran = detectedPas;
-        $("inpPasaran").value = detectedPas;
-      }
+        var colInfo = extractColumnsFromOCR(out.data, prep.width, prep.height);
+        var detectedPas = detectPasaranFromText(text) || colInfo.detectedPrefixPas || "";
+        if (detectedPas) {
+          state.pasaran = detectedPas;
+          $("inpPasaran").value = detectedPas;
+        }
 
-      var colInfo = extractColumnsFromOCR(out.data, prep.width, prep.height);
-      if (colInfo.cols.length && colInfo.chosenIdx !== -1) {
-        state.scannedCols = colInfo.cols;
-        state.activeScanColIdx = colInfo.chosenIdx;
-        state.results = colInfo.cols[colInfo.chosenIdx].values.slice();
-        renderScanColsBar();
+        if (colInfo.cols.length && colInfo.chosenIdx !== -1) {
+          var chosenCol = colInfo.cols[colInfo.chosenIdx];
+
+          // Pass 2: High-res digits-only zoom on the chosen Result column to prevent 7->1 misreads & recover missed rows!
+          st.textContent = "🔬 Tahap 2/2: Membaca ulang kolom Angka (Zoom HD khusus digit)...";
+          var refined = await refineColumnWithHighResOCR(T, loaded.img, chosenCol.bbox, prep.scaleX, prep.scaleY);
+          var usedRefine = false;
+          if (refined && refined.length >= Math.max(3, chosenCol.values.length - 1) && !isSequentialPeriode(refined) && !isYearColumn(refined)) {
+            chosenCol.values = refined.slice(0, MAX_RESULTS);
+            usedRefine = true;
+          } else {
+            chosenCol.values = chosenCol.values.slice(0, MAX_RESULTS);
+          }
+
+          state.scannedCols = colInfo.cols;
+          state.activeScanColIdx = colInfo.chosenIdx;
+          state.results = chosenCol.values.slice(0, MAX_RESULTS);
+          renderScanColsBar();
+          onResultsUpdated();
+
+          var extraCols = colInfo.cols.filter(function(c, idx){ return idx !== colInfo.chosenIdx; }).map(function(c){ return c.label; });
+          var noteParts = [];
+          if (usedRefine) noteParts.push("Zoom HD aktif");
+          if (colInfo.hasPeriode) noteParts.push("setelah Periode " + colInfo.periodeRange);
+          if (extraCols.length) noteParts.push(extraCols.join(" & ") + " dipisahkan");
+          st.textContent = "✅ Scan Sukses (" + (detectedPas || "Tabel") + "): " + state.results.length + " result terbaru [" + chosenCol.label + "]" +
+            (noteParts.length ? " • " + noteParts.join(" • ") : "") + " (Ketuk chip angka jika ada yang perlu dikoreksi).";
+          showToast("Scan selesai: " + state.results.length + " result terbaru");
+          return;
+        }
+
+        var nums = parseResultsFromText(text).slice(0, MAX_RESULTS);
+        if (!nums.length) {
+          st.textContent = "⚠️ Tidak menemukan angka 4D yang jelas. Coba tempel teks atau pasang Gemini API Key gratis di ⚙️ Scan AI.";
+          showToast("OCR tidak menemukan angka 4D", "warn");
+          return;
+        }
+        state.results = nums;
         onResultsUpdated();
-
-        var chosen = colInfo.cols[colInfo.chosenIdx];
-        var extraCols = colInfo.cols.filter(function(c, idx){ return idx !== colInfo.chosenIdx; }).map(function(c){ return c.label; });
-        var noteParts = [];
-        if (colInfo.hasPeriode) noteParts.push("setelah Periode " + colInfo.periodeRange);
-        if (extraCols.length) noteParts.push(extraCols.join(" & ") + " dipisahkan");
-        st.textContent = "✅ Scan Sukses (" + (detectedPas || "Tabel") + "): " + state.results.length + " result [" + chosen.label + "]" +
-          (noteParts.length ? " • " + noteParts.join(" • ") : ".");
-        showToast("Scan sukses: " + state.results.length + " result (" + chosen.label + ")");
-        return;
+        st.textContent = "✅ OCR menemukan " + state.results.length + " result terbaru — cek chip di bawah (ketuk angka untuk edit cepat).";
+        showToast("OCR selesai (" + state.results.length + " result)");
+      } finally {
+        URL.revokeObjectURL(loaded.url);
       }
-
-      var nums = parseResultsFromText(text);
-      if (!nums.length) {
-        st.textContent = "⚠️ Tidak menemukan angka 4D yang jelas. Coba tempel teks atau pasang Gemini API Key gratis di ⚙️ Scan AI.";
-        showToast("OCR tidak menemukan angka 4D", "warn");
-        return;
-      }
-      state.results = nums.slice(0, 15);
-      onResultsUpdated();
-      st.textContent = "✅ OCR menemukan " + state.results.length + " result — cek chip di bawah untuk memastikan akurat.";
-      showToast("OCR selesai (" + state.results.length + " result)");
     } catch (e) {
       st.textContent = "❌ Gagal scan: " + e.message;
       showToast("Gagal scan gambar", "err");
@@ -3040,6 +3395,10 @@
       kbkp: ["*","*","*"], thtp: ["*","*","*"], hmsl: ["*","*","*"],
       jml_gjgp: ["*","*","*"], jml_bskc: ["*","*","*"]
     };
+
+    state.order4D = "sort";
+    state.shuffleSalt4D = 0;
+    state.split4D = { mode: "even", evenSize: 1800, parts: [{ name: "Bagian 1", size: 1800 }], copiedIdx: {} };
 
     // Reset 2D core & custom
     state.rumus2DOn = true;
@@ -3081,9 +3440,162 @@
   // 10. EVENT DELEGATION
   // =========================================================
   document.addEventListener("click", function(e) {
+    // Allow tapping any result chip number to quick-edit it
+    var editChip = e.target.closest("[data-editres]");
+    if (editChip) {
+      var eidx = parseInt(editChip.getAttribute("data-editres"), 10);
+      if (!isNaN(eidx) && state.results[eidx] !== undefined) {
+        state.editResIdx = eidx;
+        $("modalEditResTitle").textContent = "✏️ Edit Result #" + (eidx + 1);
+        $("inpEditResVal").value = state.results[eidx];
+        $("modalEditRes").classList.add("open");
+        setTimeout(function(){ $("inpEditResVal").focus(); $("inpEditResVal").select(); }, 60);
+      }
+      return;
+    }
+
     var btn = e.target.closest("button");
     if (!btn) return;
     var id = btn.id;
+
+    // Quick Edit Result Modal
+    if (id === "btnCloseEditRes" || id === "btnCancelEditRes") {
+      $("modalEditRes").classList.remove("open");
+      return;
+    }
+    if (id === "btnSaveEditRes") {
+      var nv = $("inpEditResVal").value.replace(/\D/g, "");
+      if (nv.length !== 4) { showToast("Masukkan tepat 4 angka", "warn"); return; }
+      if (state.editResIdx >= 0 && state.editResIdx < state.results.length) {
+        state.results[state.editResIdx] = nv;
+        $("modalEditRes").classList.remove("open");
+        onResultsUpdated();
+        showToast("Result #" + (state.editResIdx + 1) + " diperbarui menjadi " + nv);
+      }
+      return;
+    }
+
+    // 4D Order / Shuffle Controls
+    if (id === "btn4DOrderSort") {
+      state.order4D = "sort";
+      state.split4D.copiedIdx = {};
+      recalculate4D();
+      return;
+    }
+    if (id === "btn4DOrderShuffle") {
+      state.order4D = "shuffle";
+      state.split4D.copiedIdx = {};
+      recalculate4D();
+      showToast("Urutan 4D diacak (Anti-Tebak)");
+      return;
+    }
+    if (id === "btn4DReshuffle") {
+      state.order4D = "shuffle";
+      state.shuffleSalt4D++;
+      state.split4D.copiedIdx = {};
+      recalculate4D();
+      showToast("Urutan 4D diacak ulang!");
+      return;
+    }
+
+    // Split Line 4D (Multi-Situs) Controls
+    if (id === "btnApplySplitEven") {
+      var sz = parseInt($("inpSplitEven").value.replace(/\D/g, ""), 10);
+      if (!sz || sz < 1) { showToast("Masukkan nominal line minimal 1", "warn"); return; }
+      state.split4D.mode = "even";
+      state.split4D.evenSize = sz;
+      state.split4D.copiedIdx = {};
+      renderSplit4D();
+      saveState();
+      showToast("Dibagi rata per " + fmtNum(sz) + " line!");
+      return;
+    }
+    if (btn.hasAttribute("data-splitpreset")) {
+      var psz = parseInt(btn.getAttribute("data-splitpreset"), 10);
+      state.split4D.mode = "even";
+      state.split4D.evenSize = psz;
+      state.split4D.copiedIdx = {};
+      $("inpSplitEven").value = String(psz);
+      renderSplit4D();
+      saveState();
+      showToast("Dibagi rata per " + fmtNum(psz) + " line!");
+      return;
+    }
+    if (id === "btnAddSplitPart") {
+      var curInfo = getComputedSplitSlices();
+      state.split4D.mode = "custom";
+      var nextSize = curInfo.remaining > 0 ? Math.min(state.split4D.evenSize || 1800, curInfo.remaining) : (state.split4D.evenSize || 1800);
+      state.split4D.parts.push({ name: "Bagian " + (state.split4D.parts.length + 1), size: nextSize });
+      renderSplit4D();
+      saveState();
+      return;
+    }
+    if (id === "btnAddSplitRemain") {
+      var curInfo2 = getComputedSplitSlices();
+      if (curInfo2.remaining <= 0) return;
+      state.split4D.mode = "custom";
+      state.split4D.parts.push({ name: "Bagian " + (state.split4D.parts.length + 1), size: curInfo2.remaining });
+      renderSplit4D();
+      saveState();
+      showToast("Sisa " + fmtNum(curInfo2.remaining) + " line dimasukkan ke Bagian " + state.split4D.parts.length);
+      return;
+    }
+    if (id === "btnAutoFitLastPart") {
+      var curInfo3 = getComputedSplitSlices();
+      if (!state.split4D.parts.length) return;
+      state.split4D.mode = "custom";
+      var sumBeforeLast = 0;
+      for (var bi = 0; bi < state.split4D.parts.length - 1; bi++) {
+        sumBeforeLast += Math.max(0, parseInt(state.split4D.parts[bi].size, 10) || 0);
+      }
+      var remForLast = Math.max(1, state.valid4D.length - sumBeforeLast);
+      state.split4D.parts[state.split4D.parts.length - 1].size = remForLast;
+      renderSplit4D();
+      saveState();
+      showToast("Bagian terakhir disesuaikan menjadi " + fmtNum(remForLast) + " line");
+      return;
+    }
+    if (id === "btnResetSplitCopied") {
+      state.split4D.copiedIdx = {};
+      renderSplit4D();
+      showToast("Tanda sudah disalin direset");
+      return;
+    }
+    if (btn.hasAttribute("data-splitdel")) {
+      var dIdx = parseInt(btn.getAttribute("data-splitdel"), 10);
+      if (state.split4D.parts.length > 1) {
+        state.split4D.mode = "custom";
+        state.split4D.parts.splice(dIdx, 1);
+        state.split4D.copiedIdx = {};
+        renderSplit4D();
+        saveState();
+      }
+      return;
+    }
+    if (btn.hasAttribute("data-splitcopy")) {
+      var cIdx = parseInt(btn.getAttribute("data-splitcopy"), 10);
+      var cInfo = getComputedSplitSlices();
+      var cSlice = cInfo.slices[cIdx];
+      if (cSlice && cSlice.lines.length) {
+        copyText(cSlice.lines.join("*"), "Bagian " + (cIdx + 1) + " (" + fmtNum(cSlice.lines.length) + " line)");
+        state.split4D.copiedIdx[cIdx] = true;
+        renderSplit4D();
+      } else {
+        showToast("Bagian " + (cIdx + 1) + " kosong", "warn");
+      }
+      return;
+    }
+    if (btn.hasAttribute("data-splitdl")) {
+      var dlIdx = parseInt(btn.getAttribute("data-splitdl"), 10);
+      var dlInfo = getComputedSplitSlices();
+      var dlSlice = dlInfo.slices[dlIdx];
+      if (!dlSlice || !dlSlice.lines.length) { showToast("Bagian " + (dlIdx + 1) + " kosong", "warn"); return; }
+      var pasS = (state.pasaran || "PASARAN").replace(/[^a-zA-Z0-9]+/g, "_");
+      var latS = state.results[0] || "custom";
+      downloadTxt("hasil_4D_" + pasS + "_" + latS + "_bagian" + (dlIdx + 1) + "_" + dlSlice.lines.length + "line.txt", dlSlice.lines.join("*"));
+      showToast("File TXT Bagian " + (dlIdx + 1) + " sedang diunduh!");
+      return;
+    }
 
     // Reset All Workspace (Preserves Archives & API Key)
     if (id === "btnOpenResetModal" || id === "btnOpenResetModal2") {
@@ -3209,6 +3721,7 @@
       var v = $("inpAddOne").value.replace(/\D/g, "");
       if (v.length !== 4) { showToast("Masukkan tepat 4 angka", "warn"); return; }
       state.results.unshift(v);
+      if (state.results.length > MAX_RESULTS) state.results = state.results.slice(0, MAX_RESULTS);
       $("inpAddOne").value = "";
       onResultsUpdated();
       showToast("Result " + v + " ditambahkan sebagai terbaru (#1)");
@@ -3224,7 +3737,7 @@
       var sci = parseInt(btn.getAttribute("data-scancol"), 10);
       if (state.scannedCols[sci]) {
         state.activeScanColIdx = sci;
-        state.results = state.scannedCols[sci].values.slice();
+        state.results = state.scannedCols[sci].values.slice(0, MAX_RESULTS);
         renderScanColsBar();
         onResultsUpdated();
         showToast("Beralih ke kolom: " + state.scannedCols[sci].label);
@@ -3554,6 +4067,33 @@
     renderBbfs4D(); recalculate4D();
   });
 
+  document.addEventListener("input", function(e) {
+    var el = e.target;
+    if (el && el.hasAttribute && el.hasAttribute("data-splitsize")) {
+      var sIdx = parseInt(el.getAttribute("data-splitsize"), 10);
+      var rawDigits = el.value.replace(/\D/g, "");
+      if (el.value !== rawDigits) el.value = rawDigits;
+      var val = parseInt(rawDigits, 10) || 0;
+      if (state.split4D.parts[sIdx]) {
+        state.split4D.mode = "custom";
+        state.split4D.parts[sIdx].size = val;
+        // Update live summary & other parts without stealing focus from this input!
+        var pos = el.selectionStart;
+        renderSplit4D();
+        saveState();
+        var refocused = document.querySelector("[data-splitsize='" + sIdx + "']");
+        if (refocused) {
+          refocused.focus();
+          try { refocused.setSelectionRange(pos, pos); } catch (ex) {}
+        }
+      }
+    }
+  });
+
+  $("inpEditResVal").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") $("btnSaveEditRes").click();
+  });
+
   document.addEventListener("change", function(e) {
     var sel = e.target;
     if (sel && sel.hasAttribute && sel.hasAttribute("data-rbsel")) {
@@ -3590,6 +4130,7 @@
   $("modalPola").addEventListener("click", function(e) { if (e.target === $("modalPola")) closeModalPola(); });
   $("modalSettings").addEventListener("click", function(e) { if (e.target === $("modalSettings")) $("modalSettings").classList.remove("open"); });
   $("modalResetAll").addEventListener("click", function(e) { if (e.target === $("modalResetAll")) $("modalResetAll").classList.remove("open"); });
+  $("modalEditRes").addEventListener("click", function(e) { if (e.target === $("modalEditRes")) $("modalEditRes").classList.remove("open"); });
 
   // =========================================================
   // 11. INIT (RESTORE SAVED STATE & ARCHIVES AUTOMATICALLY)
