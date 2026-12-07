@@ -555,6 +555,45 @@
   }
   .bt-killer-row:last-child { border-bottom: none; }
 
+  
+  /* Fast Mode (Lipat Semua Filter) */
+  .wrap.fast-mode .fast-hide { display: none !important; }
+  .fast-banner {
+    background: linear-gradient(135deg, rgba(245,158,11,0.16) 0%, rgba(16,185,129,0.1) 100%);
+    border: 1px solid var(--amber-border);
+    border-radius: 13px; padding: 11px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .fast-banner .fb-title { font-weight: 900; font-size: 13px; color: #fde68a; }
+  .fast-banner .fb-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
+
+  /* Archive Rekap & Tabs */
+  .arc-lock-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; border-radius: 9px;
+    background: rgba(15,23,42,0.8); border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .arc-lock-strip.is-hit4 { border-color: var(--green-border); background: rgba(16,185,129,0.12); }
+  .arc-lock-strip.is-hit2 { border-color: var(--amber-border); background: rgba(245,158,11,0.12); }
+  .arc-lock-strip.is-miss { border-color: var(--red-border); background: rgba(239,68,68,0.09); }
+  .arc-filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .arc-mini-summary {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(168,85,247,0.18); color: #e9d5ff; border: 1px solid var(--purple-border);
+    font-family: var(--mono);
+  }
+  table.rekap-tbl {
+    width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;
+  }
+  table.rekap-tbl th, table.rekap-tbl td {
+    border-bottom: 1px solid #1e293b; padding: 7px 8px; white-space: nowrap;
+  }
+  table.rekap-tbl th {
+    background: #151f36; color: #cbd5e1; font-weight: 800; font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.4px;
+  }
+
   .hidden { display: none !important; }
   .mt8 { margin-top: 8px; }
   .mt12 { margin-top: 12px; }
@@ -565,27 +604,28 @@
 
 <div id="toast">Tersimpan</div>
 
-<div class="wrap">
+<div class="wrap" id="mainWrap">
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.8</span></h1>
-      <span class="tagline">Preset Racikan 1-Klik &bull; Uji Mundur (Backtest) &bull; Pemisah Multi-Situs</span>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.9</span></h1>
+      <span class="tagline">Mode Cepat (Lipat Filter) &bull; Rekap Hasil Arsip &bull; Preset 1-Klik &bull; Backtest</span>
     </div>
     <div class="row">
       <span class="save-pill saved" id="saveBadge">💾 Auto-Save Aktif</span>
+      <button type="button" class="btn-sm" id="btnToggleFastMode">⚡ Mode Cepat: OFF</button>
       <button type="button" class="btn-sm btn-cyan" id="btnJumpBacktest">📈 Backtest</button>
       <button type="button" class="btn-sm btn-red" id="btnOpenResetModal">🧹 Reset Semua</button>
       <button type="button" class="btn-sm" id="btnOpenSettings">⚙️ Scan AI</button>
     </div>
   </div>
 
-  <!-- ARSIP GENERATE & CEK LIVE DRAW -->
+  <!-- ARSIP GENERATE, CEK LIVE DRAW & REKAP HASIL PERMANEN -->
   <div class="card arc-card">
     <div class="hdr" style="margin-bottom:8px;">
       <div>
-        <h2 class="title">📌 Arsip Generate &amp; Cek Live Draw (<span id="arcCount">0</span>)</h2>
-        <p class="sub">Simpan hasil racikan tiap pasaran di sini. Aman walau browser ditutup / ditinggal — saat Live Draw tinggal ketik angkanya!</p>
+        <h2 class="title">📌 Arsip, Live Draw &amp; Rekap (<span id="arcCount">0</span>) <span class="arc-mini-summary hidden" id="arcMiniRecap"></span></h2>
+        <p class="sub">Simpan racikan tiap pasaran, cek poin saat Live Draw, lalu kunci hasil keluar ke <b>Rekap Permanen</b> untuk melihat statistik pasaran paling cocok.</p>
       </div>
       <div class="row">
         <button type="button" class="btn-xs btn-purple" id="btnSaveArchiveTop">💾 Simpan Generate Ini</button>
@@ -594,18 +634,80 @@
     </div>
 
     <div id="archiveBody" class="hidden">
-      <!-- Live Draw Quick Checker across all archives + current -->
-      <div class="card-sub">
-        <span class="lbl" style="color:#d8b4fe;">🔴 Cek Angka Live Draw (Cek Sekaligus ke Racikan Aktif &amp; Semua Arsip)</span>
-        <div class="row">
-          <input type="text" id="inpLiveDraw" maxlength="4" placeholder="Ketik angka keluar (4D misal 6757, atau 2D misal 57)" style="flex:1;" />
-          <button type="button" class="btn-sm btn-purple" id="btnCheckLive">🔍 Cek Poin</button>
-          <button type="button" class="btn-sm btn-ghost" id="btnClearLive">Reset</button>
-        </div>
-        <div id="liveCurrentResult" class="mt8" style="font-size:12.5px;"></div>
+      <!-- Sub-tab: Daftar Arsip vs Rekap Statistik -->
+      <div class="seg" style="margin-bottom:10px;">
+        <button type="button" class="active" data-arctab="list">📋 Daftar Arsip (<span id="arcTabListCnt">0</span>)</button>
+        <button type="button" data-arctab="rekap">🏆 Rekap Hasil (<span id="arcTabRekapCnt">0</span>)</button>
       </div>
 
-      <div id="archiveList" class="mt12" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <!-- TAB 1: DAFTAR ARSIP & LIVE DRAW -->
+      <div id="arcPaneList">
+        <div class="card-sub">
+          <span class="lbl" style="color:#d8b4fe;">🔴 Cek Angka Live Draw (Cek Sekaligus ke Racikan Aktif &amp; Semua Arsip)</span>
+          <div class="row">
+            <input type="text" id="inpLiveDraw" maxlength="4" placeholder="Ketik angka keluar (4D misal 6757, atau 2D misal 57)" style="flex:1;" />
+            <button type="button" class="btn-sm btn-purple" id="btnCheckLive">🔍 Cek Poin</button>
+            <button type="button" class="btn-sm btn-ghost" id="btnClearLive">Reset</button>
+          </div>
+          <div id="liveCurrentResult" class="mt8" style="font-size:12.5px;"></div>
+        </div>
+
+        <div class="arc-filter-row" id="arcFilterRow">
+          <button type="button" class="btn-xs btn-purple" data-arcfilter="all">Semua</button>
+          <button type="button" class="btn-xs" data-arcfilter="pending">⏳ Belum Dicatat</button>
+          <button type="button" class="btn-xs" data-arcfilter="hit">🎯 Poin 4D/2D</button>
+          <button type="button" class="btn-xs" data-arcfilter="miss">❌ Zonk</button>
+        </div>
+
+        <div id="archiveList" class="mt8" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- TAB 2: REKAP HASIL PERMANEN & STATISTIK PER PASARAN -->
+      <div id="arcPaneRekap" class="hidden">
+        <div class="bt-kpi-grid" id="rekapKpiGrid"></div>
+
+        <div class="mt12">
+          <div class="hdr" style="margin-bottom:6px;">
+            <span class="lbl" style="margin:0; color:#d8b4fe;">📊 Rekap Performa per Pasaran (Hasil Terkunci)</span>
+            <div class="row">
+              <button type="button" class="btn-xs btn-blue" id="btnCopyRekap">📋 Salin Rekap</button>
+              <button type="button" class="btn-xs btn-green" id="btnDlRekap">⬇️ Unduh .TXT</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="rekap-tbl">
+              <thead>
+                <tr>
+                  <th>Pasaran</th>
+                  <th>Main</th>
+                  <th>Poin 4D</th>
+                  <th>Poin 2D</th>
+                  <th>Avg Line 4D</th>
+                </tr>
+              </thead>
+              <tbody id="rekapPasaranBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="mt12">
+          <span class="lbl" style="color:#cbd5e1;">🏁 Riwayat Putaran Tercatat (Terbaru di Atas)</span>
+          <div class="tbl-wrap">
+            <table class="rekap-tbl">
+              <thead>
+                <tr>
+                  <th>Pasaran</th>
+                  <th>Keluar</th>
+                  <th>Status 4D</th>
+                  <th>Status 2D</th>
+                  <th>Lokasi Bagian</th>
+                </tr>
+              </thead>
+              <tbody id="rekapHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -667,7 +769,7 @@
   </div>
 
   <!-- TABEL POLA DASAR OTOMATIS -->
-  <div class="card">
+  <div class="card fast-hide">
     <div class="hdr">
       <div>
         <h2 class="title">📊 Tabel Pola Dasar Otomatis</h2>
@@ -745,6 +847,15 @@
     </div>
   </div>
 
+  <!-- BANNER MODE CEPAT AKTIF -->
+  <div class="fast-banner hidden" id="fastModeBanner">
+    <div>
+      <div class="fb-title">⚡ Mode Cepat Aktif — Filter Manual &amp; Tabel Pola Dilipat</div>
+      <div class="fb-sub" id="fastModeSummary">Setelan aktif: Rumus Inti 4D ON</div>
+    </div>
+    <button type="button" class="btn-xs btn-amber" id="btnExitFastMode">🛠️ Buka Mode Lengkap</button>
+  </div>
+
   <!-- MODE SWITCHER -->
   <div class="grid2">
     <button type="button" class="mode-btn active-4d" id="btnMode4D">
@@ -764,7 +875,7 @@
   <!-- ========================================================= -->
   <div id="panel4D" style="display:flex; flex-direction:column; gap:16px;">
 
-    <div class="card">
+    <div class="card fast-hide">
       <div class="hdr">
         <div class="row" style="align-items:center; gap:10px;">
           <button type="button" class="switch-btn on" id="swRumus4D" aria-label="Toggle Rumus Inti Murni">
@@ -789,7 +900,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card fast-hide">
       <div class="hdr" style="margin-bottom:8px;">
         <h2 class="title">🛠️ Filter Custom 4D</h2>
         <span class="sub" id="custom4DSummary">Aktif: 0 filter custom</span>
@@ -1064,7 +1175,7 @@
   <!-- ========================================================= -->
   <div id="panel2D" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
 
-    <div class="card">
+    <div class="card fast-hide">
       <div class="hdr">
         <div class="row" style="align-items:center; gap:10px;">
           <button type="button" class="switch-btn on amber" id="swRumus2D" aria-label="Toggle Algoritma 2D">
@@ -1097,7 +1208,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card fast-hide">
       <div class="hdr" style="margin-bottom:8px;">
         <h2 class="title">🛠️ Filter Custom 2D</h2>
       </div>
@@ -1208,7 +1319,7 @@
   <!-- ========================================================= -->
   <!-- UJI MUNDUR (BACKTEST) OTOMATIS 4D & 2D -->
   <!-- ========================================================= -->
-  <div class="card bt-card" id="backtestCard">
+  <div class="card bt-card fast-hide" id="backtestCard">
     <div class="hdr" style="margin-bottom:8px;">
       <div>
         <h2 class="title">📈 Uji Mundur (Backtest) Filter Otomatis</h2>
@@ -1425,6 +1536,26 @@
   </div>
 </div>
 
+<!-- MODAL CATAT HASIL KELUAR KE REKAP ARSIP -->
+<div class="modal-bg" id="modalRecordArc">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="hdr" style="margin-bottom:8px;">
+      <div>
+        <div style="font-weight:900; font-size:15px;" id="modalRecArcTitle">📝 Catat Hasil Keluar</div>
+        <div class="sub" id="modalRecArcSub">Ketik angka keluar resmi (4D atau 2D) untuk dikunci ke Rekap Permanen.</div>
+      </div>
+      <button type="button" class="btn-xs btn-ghost" id="btnCloseRecArc">✕</button>
+    </div>
+    <span class="lbl">Angka Keluar Resmi (4D misal 5008, atau 2D misal 08)</span>
+    <input type="text" inputmode="numeric" id="inpRecArcVal" maxlength="4" placeholder="4 digit / 2 digit" style="font-family:var(--mono); font-size:20px; font-weight:900; text-align:center; letter-spacing:4px;" />
+    <div id="recArcPreview" class="mt8" style="font-size:12.5px;"></div>
+    <div class="grid2 mt12">
+      <button type="button" class="btn-ghost" id="btnCancelRecArc">Batal</button>
+      <button type="button" class="btn-purple" id="btnConfirmRecArc" style="background:var(--purple);color:#fff;font-weight:800;">📌 Kunci ke Rekap</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
   "use strict";
@@ -1432,7 +1563,7 @@
   var STORAGE_KEY = "rumus_inti_pro_state_v22";
   var ARCHIVE_KEY = "rumus_inti_pro_archive_v22";
   var PRESET_KEY = "rumus_inti_pro_presets_v28";
-  var MAX_ARCHIVES = 15;
+  var MAX_ARCHIVES = 35;
   var MAX_PRESETS = 20;
   var MAX_RESULTS = 10;
 
@@ -1530,6 +1661,10 @@
     presetOpen: false,
     backtestOpen: false,
     activePresetId: "",
+    fastMode: false,
+    arcTab: "list",
+    arcFilter: "all",
+    recArcIdx: -1,
     bt: { mode: "4D", src: "active", ignoreZonk2D: true, customText: "" },
     view4D: "grid",
     view2D: "grid",
@@ -1607,6 +1742,7 @@
       stats4DOpen: state.stats4DOpen,
       view4D: state.view4D,
       view2D: state.view2D,
+      fastMode: state.fastMode,
 
       rumus4DOn: state.rumus4DOn,
       stages4D: Object.assign({}, state.stages4D),
@@ -1682,6 +1818,7 @@
       if (typeof obj.stats4DOpen === "boolean") state.stats4DOpen = obj.stats4DOpen;
       if (obj.view4D === "grid" || obj.view4D === "raw") state.view4D = obj.view4D;
       if (obj.view2D === "grid" || obj.view2D === "raw") state.view2D = obj.view2D;
+      if (typeof obj.fastMode === "boolean") state.fastMode = obj.fastMode;
 
       if (typeof obj.rumus4DOn === "boolean") state.rumus4DOn = obj.rumus4DOn;
       if (obj.stages4D) Object.assign(state.stages4D, obj.stages4D);
@@ -2570,6 +2707,7 @@
       updateCustom4DSummary();
       updateBbfs4DPreview();
       updateRBPreview();
+      if (state.fastMode) renderFastModeUI();
       saveState();
     } catch (err) {
       console.error("recalculate4D error:", err);
@@ -2987,17 +3125,225 @@
   }
 
   // =========================================================
-  // 6. ARCHIVE & LIVE DRAW CHECKER RENDERER
+  // 6. ARCHIVE, LIVE DRAW, REKAP PERMANEN & MODE CEPAT UI
   // =========================================================
   function hasLineInStr(linesStr, target) {
     if (!linesStr || !target) return false;
     return ("*" + linesStr + "*").indexOf("*" + target + "*") !== -1;
   }
 
+  function evaluateArchiveOutcome(arc, rawNum) {
+    var q = String(rawNum || "").replace(/\D/g, "");
+    if (q.length !== 4 && q.length !== 2) return null;
+    var q4 = q.length === 4 ? q : null;
+    var q2 = q.length === 4 ? q.slice(2, 4) : q;
+    var h4 = q4 ? hasLineInStr(arc.lines4D, q4) : null;
+    var h2 = hasLineInStr(arc.lines2D, q2);
+    var partLabel = "";
+    if (h4 && q4) {
+      var arcArr = arc.lines4D ? arc.lines4D.split("*") : [];
+      var arcSplitCfg = (arc.snapshotState && arc.snapshotState.split4D) ? arc.snapshotState.split4D : { mode: "even", evenSize: 1800, parts: [], siteNames: {} };
+      var arcLoc = findSplitLocation(arcArr, arcSplitCfg, q4);
+      if (arcLoc && arcLoc.inPart) {
+        var sn = String(arcLoc.siteName || "").trim();
+        partLabel = "Bagian " + arcLoc.partNum + (sn ? " (" + sn + ")" : "");
+      } else if (arcLoc) {
+        partLabel = "Di luar bagian";
+      }
+    }
+    return { result: q, q4: q4, q2: q2, hit4D: h4, hit2D: h2, hitPartLabel: partLabel };
+  }
+
+  function lockArchiveResult(arcIdx, rawNum) {
+    var arc = archives[arcIdx];
+    if (!arc) return false;
+    var ev = evaluateArchiveOutcome(arc, rawNum);
+    if (!ev) { showToast("Masukkan tepat 4 digit (4D) atau 2 digit (2D)", "warn"); return false; }
+    arc.actualResult = ev.result;
+    arc.hit4D = ev.hit4D;
+    arc.hit2D = ev.hit2D;
+    arc.hitPartLabel = ev.hitPartLabel;
+    arc.recordedAt = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    saveArchives();
+    renderArchiveSection();
+    var statusTxt = (ev.hit4D && ev.hit2D) ? "POIN 4D & 2D!" : (ev.hit4D ? "POIN 4D!" : (ev.hit2D ? "POIN 2D!" : "ZONK"));
+    showToast("Hasil " + ev.result + " dikunci ke Rekap (" + arc.pasaran + ": " + statusTxt + ")");
+    return true;
+  }
+
+  function unlockArchiveResult(arcIdx) {
+    var arc = archives[arcIdx];
+    if (!arc) return;
+    delete arc.actualResult;
+    delete arc.hit4D;
+    delete arc.hit2D;
+    delete arc.hitPartLabel;
+    delete arc.recordedAt;
+    saveArchives();
+    renderArchiveSection();
+    showToast("Catatan hasil pada " + arc.pasaran + " dibatalkan");
+  }
+
+  function buildRekapSummaryData() {
+    var locked = archives.filter(function(a){ return !!a.actualResult; });
+    var pendingCount = archives.length - locked.length;
+    var total4 = 0, hits4 = 0, sumLines4 = 0;
+    var total2 = 0, hits2 = 0, sumLines2 = 0;
+    var byPasaran = {};
+
+    locked.forEach(function(a) {
+      var pas = (a.pasaran || "LAINNYA").toUpperCase();
+      if (!byPasaran[pas]) {
+        byPasaran[pas] = { pasaran: pas, plays: 0, t4: 0, h4: 0, sumL4: 0, t2: 0, h2: 0 };
+      }
+      var g = byPasaran[pas];
+      g.plays++;
+      if (a.hit4D !== null && a.hit4D !== undefined) {
+        total4++; g.t4++;
+        if (a.hit4D) { hits4++; g.h4++; }
+        sumLines4 += (a.count4D || 0);
+        g.sumL4 += (a.count4D || 0);
+      }
+      if (a.hit2D !== null && a.hit2D !== undefined) {
+        total2++; g.t2++;
+        if (a.hit2D) { hits2++; g.h2++; }
+        sumLines2 += (a.count2D || 0);
+      }
+    });
+
+    var pasaranRows = Object.keys(byPasaran).map(function(k){ return byPasaran[k]; })
+      .sort(function(x, y) {
+        if (y.plays !== x.plays) return y.plays - x.plays;
+        return y.h4 - x.h4;
+      });
+
+    return {
+      locked: locked,
+      pendingCount: pendingCount,
+      total4: total4, hits4: hits4, avgL4: total4 ? Math.round(sumLines4 / total4) : 0,
+      total2: total2, hits2: hits2, avgL2: total2 ? Math.round(sumLines2 / total2) : 0,
+      pasaranRows: pasaranRows
+    };
+  }
+
+  function formatRekapPlainText() {
+    var d = buildRekapSummaryData();
+    if (!d.locked.length) return "";
+    var lines = [];
+    lines.push("=== REKAP HASIL ARSIP GENERATOR 4D & 2D ===");
+    lines.push("Total Tercatat: " + d.locked.length + " putaran (Belum keluar: " + d.pendingCount + ")");
+    if (d.total4) lines.push("Tembus 4D: " + d.hits4 + "/" + d.total4 + " (" + ((d.hits4/d.total4)*100).toFixed(1) + "%) | Avg Line: " + fmtNum(d.avgL4));
+    if (d.total2) lines.push("Tembus 2D: " + d.hits2 + "/" + d.total2 + " (" + ((d.hits2/d.total2)*100).toFixed(1) + "%) | Avg Line: " + d.avgL2);
+    lines.push("");
+    lines.push("--- PER PASARAN ---");
+    d.pasaranRows.forEach(function(g) {
+      var p4 = g.t4 ? (g.h4 + "/" + g.t4 + " (" + ((g.h4/g.t4)*100).toFixed(0) + "%)") : "-";
+      var p2 = g.t2 ? (g.h2 + "/" + g.t2 + " (" + ((g.h2/g.t2)*100).toFixed(0) + "%)") : "-";
+      lines.push(g.pasaran + " | Main: " + g.plays + "x | 4D: " + p4 + " | 2D: " + p2 + " | Avg4D: " + (g.t4 ? fmtNum(Math.round(g.sumL4/g.t4)) : "-"));
+    });
+    lines.push("");
+    lines.push("--- RIWAYAT PUTARAN ---");
+    d.locked.forEach(function(a, i) {
+      var s4 = a.hit4D === true ? "POIN 4D" : (a.hit4D === false ? "Zonk 4D" : "-");
+      var s2 = a.hit2D === true ? "POIN 2D" : "Zonk 2D";
+      var loc = a.hitPartLabel ? (" [" + a.hitPartLabel + "]") : "";
+      lines.push((i+1) + ". " + a.pasaran + " (" + a.savedAt + ") | Keluar: " + a.actualResult + " | " + s4 + loc + " | " + s2);
+    });
+    return lines.join("\n");
+  }
+
+  function renderRekapTab() {
+    var d = buildRekapSummaryData();
+    var mini = $("arcMiniRecap");
+    if (d.locked.length > 0) {
+      mini.classList.remove("hidden");
+      mini.textContent = "Rekap " + d.locked.length + "x • 4D " + d.hits4 + "/" + d.total4 + " • 2D " + d.hits2 + "/" + d.total2;
+    } else {
+      mini.classList.add("hidden");
+      mini.textContent = "";
+    }
+
+    $("arcTabListCnt").textContent = archives.length;
+    $("arcTabRekapCnt").textContent = d.locked.length;
+
+    var pct4 = d.total4 ? ((d.hits4 / d.total4) * 100).toFixed(1).replace(".", ",") : "0,0";
+    var pct2 = d.total2 ? ((d.hits2 / d.total2) * 100).toFixed(1).replace(".", ",") : "0,0";
+
+    $("rekapKpiGrid").innerHTML =
+      "<div class='bt-kpi'>" +
+        "<div class='k-lbl'>📌 Tercatat</div>" +
+        "<div class='k-val' style='color:#d8b4fe;'>" + d.locked.length + "x</div>" +
+        "<div class='k-sub'>Menunggu hasil: <b>" + d.pendingCount + "</b></div>" +
+      "</div>" +
+      "<div class='bt-kpi " + (d.total4 && (d.hits4 / d.total4) >= 0.4 ? "good" : "warn") + "'>" +
+        "<div class='k-lbl'>🎯 Poin 4D</div>" +
+        "<div class='k-val'>" + d.hits4 + " / " + d.total4 + "</div>" +
+        "<div class='k-sub'><b>" + pct4 + "%</b> &bull; Avg " + fmtNum(d.avgL4) + " line</div>" +
+      "</div>" +
+      "<div class='bt-kpi " + (d.total2 && (d.hits2 / d.total2) >= 0.5 ? "good" : "warn") + "'>" +
+        "<div class='k-lbl'>🔥 Poin 2D</div>" +
+        "<div class='k-val'>" + d.hits2 + " / " + d.total2 + "</div>" +
+        "<div class='k-sub'><b>" + pct2 + "%</b> &bull; Avg " + d.avgL2 + " line</div>" +
+      "</div>";
+
+    var pasBody = $("rekapPasaranBody");
+    var histBody = $("rekapHistoryBody");
+    if (!d.locked.length) {
+      pasBody.innerHTML = "<tr><td colspan='5' style='padding:14px;color:var(--muted);text-align:center;'>Belum ada hasil keluar yang dikunci. Buka tab <b>📋 Daftar Arsip</b> lalu tekan <b>📝 Catat Hasil</b> atau <b>📌 Kunci Hasil</b> setelah Live Draw.</td></tr>";
+      histBody.innerHTML = "<tr><td colspan='5' style='padding:12px;color:var(--muted);text-align:center;'>Belum ada riwayat putaran tercatat.</td></tr>";
+      return;
+    }
+
+    pasBody.innerHTML = d.pasaranRows.map(function(g) {
+      var p4Pct = g.t4 ? Math.round((g.h4 / g.t4) * 100) : 0;
+      var p2Pct = g.t2 ? Math.round((g.h2 / g.t2) * 100) : 0;
+      var c4 = p4Pct >= 50 ? "#34d399" : (p4Pct >= 30 ? "#fbbf24" : "#fca5a5");
+      var c2 = p2Pct >= 50 ? "#34d399" : (p2Pct >= 30 ? "#fbbf24" : "#fca5a5");
+      return "<tr>" +
+        "<td style='font-weight:800;color:#f8fafc;'>" + escapeHtml(g.pasaran) + "</td>" +
+        "<td class='num'>" + g.plays + "x</td>" +
+        "<td class='num' style='font-weight:800;color:" + c4 + ";'>" + (g.t4 ? (g.h4 + "/" + g.t4 + " (" + p4Pct + "%)") : "-") + "</td>" +
+        "<td class='num' style='font-weight:800;color:" + c2 + ";'>" + (g.t2 ? (g.h2 + "/" + g.t2 + " (" + p2Pct + "%)") : "-") + "</td>" +
+        "<td class='num' style='color:#93c5fd;'>" + (g.t4 ? fmtNum(Math.round(g.sumL4 / g.t4)) : "-") + "</td>" +
+      "</tr>";
+    }).join("");
+
+    histBody.innerHTML = d.locked.map(function(a) {
+      var b4 = a.hit4D === true ? "<span class='arc-badge ok4'>🎯 POIN</span>"
+        : (a.hit4D === false ? "<span class='arc-badge miss'>❌ Zonk</span>" : "<span class='arc-meta'>-</span>");
+      var b2 = a.hit2D === true ? "<span class='arc-badge ok2'>🔥 POIN</span>"
+        : "<span class='arc-badge miss'>❌ Zonk</span>";
+      var locHtml = a.hitPartLabel ? "<span class='arc-part-pill'>📍 " + escapeHtml(a.hitPartLabel) + "</span>" : "<span class='arc-meta'>-</span>";
+      return "<tr>" +
+        "<td><div style='font-weight:800;color:#f8fafc;'>" + escapeHtml(a.pasaran) + "</div><div style='font-size:10.5px;color:var(--dim);'>" + escapeHtml(a.savedAt) + "</div></td>" +
+        "<td class='num' style='font-weight:900;color:#fff;'>" + escapeHtml(a.actualResult) + "</td>" +
+        "<td>" + b4 + "</td>" +
+        "<td>" + b2 + "</td>" +
+        "<td>" + locHtml + "</td>" +
+      "</tr>";
+    }).join("");
+  }
+
   function renderArchiveSection() {
     $("arcCount").textContent = archives.length;
     $("archiveBody").classList.toggle("hidden", !state.archiveOpen);
     $("btnToggleArchive").textContent = state.archiveOpen ? "Tutup ▲" : "Buka ▼";
+
+    // Sync Archive Sub-tabs
+    document.querySelectorAll("[data-arctab]").forEach(function(b) {
+      var t = b.getAttribute("data-arctab");
+      b.className = t === state.arcTab ? "active" : "";
+    });
+    $("arcPaneList").classList.toggle("hidden", state.arcTab !== "list");
+    $("arcPaneRekap").classList.toggle("hidden", state.arcTab !== "rekap");
+
+    // Sync Filter pills
+    document.querySelectorAll("[data-arcfilter]").forEach(function(b) {
+      var f = b.getAttribute("data-arcfilter");
+      b.className = "btn-xs" + (f === state.arcFilter ? " btn-purple" : "");
+    });
+
+    renderRekapTab();
 
     var q = state.liveQuery;
     var curBox = $("liveCurrentResult");
@@ -3023,7 +3369,7 @@
       else if (hitCur2) badge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2 + ")!</span>" + (q4 ? " <span class='arc-badge miss'>4D Zonk</span>" : "");
       else badge = "<span class='arc-badge miss'>❌ ZONK</span>";
       curBox.innerHTML = "<div style='padding:8px 10px;border-radius:9px;background:#0d1322;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;'>" +
-        "<span><b>Racikan Aktif (" + pName + "):</b> angka <b class='num'>" + q + "</b></span>" +
+        "<span><b>Racikan Aktif (" + escapeHtml(pName) + "):</b> angka <b class='num'>" + q + "</b></span>" +
         "<div>" + badge + "</div></div>";
     } else {
       curBox.innerHTML = "";
@@ -3035,39 +3381,78 @@
       return;
     }
 
-    listBox.innerHTML = archives.map(function(arc, idx) {
+    var filteredItems = [];
+    archives.forEach(function(arc, idx) {
+      var isLocked = !!arc.actualResult;
+      var isHit = isLocked && (arc.hit4D === true || arc.hit2D === true);
+      var isMiss = isLocked && !isHit;
+      if (state.arcFilter === "pending" && isLocked) return;
+      if (state.arcFilter === "hit" && !isHit) return;
+      if (state.arcFilter === "miss" && !isMiss) return;
+      filteredItems.push({ arc: arc, idx: idx });
+    });
+
+    if (!filteredItems.length) {
+      listBox.innerHTML = "<div class='sub' style='text-align:center;padding:10px;'>Tidak ada arsip pada kategori filter ini.</div>";
+      return;
+    }
+
+    listBox.innerHTML = filteredItems.map(function(entry) {
+      var arc = entry.arc, idx = entry.idx;
       var hitCls = "";
       var hitBadge = "";
+      var lockBtnHtml = "";
+      var lockedStripHtml = "";
+
+      // Permanent locked result strip
+      if (arc.actualResult) {
+        var lCls = arc.hit4D ? " is-hit4" : (arc.hit2D ? " is-hit2" : " is-miss");
+        var lBdg = "";
+        if (arc.hit4D && arc.hit2D) lBdg = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D</span>";
+        else if (arc.hit4D) lBdg = "<span class='arc-badge ok4'>🎯 POIN 4D</span>";
+        else if (arc.hit2D) lBdg = "<span class='arc-badge ok2'>🔥 POIN 2D</span>";
+        else lBdg = "<span class='arc-badge miss'>❌ ZONK</span>";
+        var lPart = arc.hitPartLabel ? (" <span class='arc-part-pill'>📍 " + escapeHtml(arc.hitPartLabel) + "</span>") : "";
+        if (!q) {
+          hitCls = arc.hit4D ? " hit-4d" : (arc.hit2D ? " hit-2d" : " hit-miss");
+        }
+        lockedStripHtml = "<div class='arc-lock-strip" + lCls + "'>" +
+          "<span>🏁 Hasil Keluar: <b class='num' style='color:#fff;font-size:13px;'>" + escapeHtml(arc.actualResult) + "</b> " + lBdg + lPart + "</span>" +
+          "<div class='row'>" +
+            "<button type='button' class='btn-xs btn-ghost' data-arcrecord='" + idx + "'>✏️ Ubah</button>" +
+            "<button type='button' class='btn-xs btn-red' data-arcunlock='" + idx + "'>↩️ Batal</button>" +
+          "</div>" +
+        "</div>";
+      }
+
+      // Live query preview badge + 1-click lock button
       if (q && (q.length === 4 || q.length === 2)) {
-        var q4a = q.length === 4 ? q : null;
-        var q2a = q.length === 4 ? q.slice(2, 4) : q;
-        var h4 = q4a ? hasLineInStr(arc.lines4D, q4a) : false;
-        var h2 = hasLineInStr(arc.lines2D, q2a);
-        var arcPartTag = "";
-        if (h4 && q4a) {
-          var arcArr = arc.lines4D ? arc.lines4D.split("*") : [];
-          var arcSplitCfg = (arc.snapshotState && arc.snapshotState.split4D) ? arc.snapshotState.split4D : { mode: "even", evenSize: 1800, parts: [], siteNames: {} };
-          var arcLoc = findSplitLocation(arcArr, arcSplitCfg, q4a);
-          if (arcLoc && arcLoc.inPart) {
-            arcPartTag = " <span class='arc-part-pill'>📍 " + formatPartLabel(arcLoc.partNum, arcLoc.siteName) + "</span>";
-          } else if (arcLoc) {
-            arcPartTag = " <span class='arc-part-pill'>⚠️ Di luar bagian</span>";
+        var ev = evaluateArchiveOutcome(arc, q);
+        if (ev) {
+          var arcPartTag = ev.hitPartLabel ? (" <span class='arc-part-pill'>📍 " + escapeHtml(ev.hitPartLabel) + "</span>") : "";
+          if (ev.hit4D && ev.hit2D) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>" + arcPartTag; }
+          else if (ev.hit4D) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>" + arcPartTag; }
+          else if (ev.hit2D) { hitCls = " hit-2d"; hitBadge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + ev.q2 + ")</span>"; }
+          else { hitCls = " hit-miss"; hitBadge = "<span class='arc-badge miss'>❌ ZONK</span>"; }
+          if (arc.actualResult !== q) {
+            lockBtnHtml = "<button type='button' class='btn-xs btn-purple' data-arclocklive='" + idx + "'>📌 Kunci " + q + " ke Rekap</button>";
           }
         }
-        if (h4 && h2) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>" + arcPartTag; }
-        else if (h4) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>" + arcPartTag; }
-        else if (h2) { hitCls = " hit-2d"; hitBadge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2a + ")</span>"; }
-        else { hitCls = " hit-miss"; hitBadge = "<span class='arc-badge miss'>❌ ZONK</span>"; }
+      } else if (!arc.actualResult) {
+        lockBtnHtml = "<button type='button' class='btn-xs btn-purple' data-arcrecord='" + idx + "'>📝 Catat Hasil Keluar</button>";
       }
+
       return "<div class='arc-item" + hitCls + "'>" +
         "<div class='arc-top'>" +
           "<div>" +
-            "<div class='arc-name'>" + arc.pasaran + " <span class='arc-meta'>(Patokan: " + arc.latest + ")</span></div>" +
-            "<div class='arc-meta'>Disimpan: " + arc.savedAt + " &bull; 4D: <b>" + fmtNum(arc.count4D) + "</b> line &bull; 2D: <b>" + arc.count2D + "</b> line</div>" +
+            "<div class='arc-name'>" + escapeHtml(arc.pasaran) + " <span class='arc-meta'>(Patokan: " + escapeHtml(arc.latest) + ")</span></div>" +
+            "<div class='arc-meta'>Disimpan: " + escapeHtml(arc.savedAt) + " &bull; 4D: <b>" + fmtNum(arc.count4D) + "</b> line &bull; 2D: <b>" + arc.count2D + "</b> line</div>" +
           "</div>" +
           "<div>" + hitBadge + "</div>" +
         "</div>" +
+        lockedStripHtml +
         "<div class='row'>" +
+          lockBtnHtml +
           "<button type='button' class='btn-xs btn-green' data-arcload='" + idx + "'>📂 Muat Racikan</button>" +
           "<button type='button' class='btn-xs btn-blue' data-arccopy4='" + idx + "'>📋 Salin 4D</button>" +
           "<button type='button' class='btn-xs btn-amber' data-arccopy2='" + idx + "'>📋 Salin 2D</button>" +
@@ -3075,6 +3460,52 @@
         "</div>" +
       "</div>";
     }).join("");
+  }
+
+  function renderFastModeUI() {
+    var wrap = $("mainWrap");
+    var on = !!state.fastMode;
+    wrap.classList.toggle("fast-mode", on);
+    $("fastModeBanner").classList.toggle("hidden", !on);
+    var btn = $("btnToggleFastMode");
+    if (btn) {
+      btn.textContent = on ? "⚡ Mode Cepat: ON" : "⚡ Mode Cepat: OFF";
+      btn.className = on ? "btn-sm btn-amber" : "btn-sm";
+    }
+    if (on) {
+      var cfg = extractFilterConfigFromState();
+      $("fastModeSummary").textContent = "Setelan aktif: " + describePresetConfig(cfg);
+    }
+  }
+
+  function openRecordArcModal(arcIdx) {
+    var arc = archives[arcIdx];
+    if (!arc) return;
+    state.recArcIdx = arcIdx;
+    $("modalRecArcTitle").textContent = "📝 Catat Hasil — " + arc.pasaran;
+    $("modalRecArcSub").textContent = "Patokan " + arc.latest + " • Disimpan " + arc.savedAt;
+    $("inpRecArcVal").value = arc.actualResult || state.liveQuery || "";
+    updateRecArcPreview();
+    $("modalRecordArc").classList.add("open");
+    setTimeout(function(){ $("inpRecArcVal").focus(); $("inpRecArcVal").select(); }, 60);
+  }
+
+  function updateRecArcPreview() {
+    var box = $("recArcPreview");
+    var arc = archives[state.recArcIdx];
+    if (!arc) { box.innerHTML = ""; return; }
+    var raw = $("inpRecArcVal").value.replace(/\D/g, "");
+    if (raw.length !== 4 && raw.length !== 2) {
+      box.innerHTML = "<span class='sub'>Ketik tepat 4 digit (untuk cek 4D &amp; 2D) atau 2 digit (untuk cek 2D saja).</span>";
+      return;
+    }
+    var ev = evaluateArchiveOutcome(arc, raw);
+    if (!ev) { box.innerHTML = ""; return; }
+    var pTag = ev.hitPartLabel ? (" <span class='arc-part-pill'>📍 " + escapeHtml(ev.hitPartLabel) + "</span>") : "";
+    if (ev.hit4D && ev.hit2D) box.innerHTML = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>" + pTag;
+    else if (ev.hit4D) box.innerHTML = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>" + pTag + " <span class='arc-badge miss'>2D Zonk</span>";
+    else if (ev.hit2D) box.innerHTML = "<span class='arc-badge ok2'>🔥 POIN 2D (" + ev.q2 + ")!</span>" + (ev.q4 ? " <span class='arc-badge miss'>4D Zonk</span>" : "");
+    else box.innerHTML = "<span class='arc-badge miss'>❌ ZONK</span>";
   }
 
   // =========================================================
@@ -3122,6 +3553,7 @@
     renderArchiveSection();
     renderPresetSection();
     renderBacktestControls();
+    renderFastModeUI();
   }
 
   function isSequentialPeriode(arr) {
@@ -4366,7 +4798,79 @@
     }
 
     // Reset All Workspace (Preserves Archives & API Key)
+    // Mode Cepat (Lipat Semua Filter)
+    if (id === "btnToggleFastMode") {
+      state.fastMode = !state.fastMode;
+      if (state.fastMode && presets.length > 0) state.presetOpen = true;
+      renderFastModeUI();
+      renderPresetSection();
+      saveState();
+      showToast(state.fastMode ? "⚡ Mode Cepat aktif — semua filter manual dilipat!" : "🛠️ Mode Lengkap aktif — semua filter ditampilkan.");
+      return;
+    }
+    if (id === "btnExitFastMode") {
+      state.fastMode = false;
+      renderFastModeUI();
+      saveState();
+      showToast("🛠️ Mode Lengkap aktif — semua filter ditampilkan.");
+      return;
+    }
+
+    // Archive Sub-tabs, Filters, & Rekap Locking
+    if (btn.hasAttribute("data-arctab")) {
+      state.arcTab = btn.getAttribute("data-arctab");
+      renderArchiveSection();
+      return;
+    }
+    if (btn.hasAttribute("data-arcfilter")) {
+      state.arcFilter = btn.getAttribute("data-arcfilter");
+      renderArchiveSection();
+      return;
+    }
+    if (btn.hasAttribute("data-arclocklive")) {
+      var li = parseInt(btn.getAttribute("data-arclocklive"), 10);
+      lockArchiveResult(li, state.liveQuery);
+      return;
+    }
+    if (btn.hasAttribute("data-arcrecord")) {
+      openRecordArcModal(parseInt(btn.getAttribute("data-arcrecord"), 10));
+      return;
+    }
+    if (btn.hasAttribute("data-arcunlock")) {
+      unlockArchiveResult(parseInt(btn.getAttribute("data-arcunlock"), 10));
+      return;
+    }
+    if (id === "btnCloseRecArc" || id === "btnCancelRecArc") {
+      $("modalRecordArc").classList.remove("open");
+      return;
+    }
+    if (id === "btnConfirmRecArc") {
+      if (lockArchiveResult(state.recArcIdx, $("inpRecArcVal").value)) {
+        $("modalRecordArc").classList.remove("open");
+      }
+      return;
+    }
+    if (id === "btnCopyRekap") {
+      var rtxt = formatRekapPlainText();
+      if (!rtxt) { showToast("Belum ada hasil tercatat untuk disalin", "warn"); return; }
+      copyText(rtxt, "Rekap Hasil Arsip");
+      return;
+    }
+    if (id === "btnDlRekap") {
+      var rtxt2 = formatRekapPlainText();
+      if (!rtxt2) { showToast("Belum ada hasil tercatat untuk diunduh", "warn"); return; }
+      var dtTag = new Date().toISOString().slice(0, 10);
+      downloadTxt("rekap_hasil_arsip_" + dtTag + ".txt", rtxt2);
+      showToast("File TXT Rekap sedang diunduh!");
+      return;
+    }
+
     if (id === "btnJumpBacktest") {
+      if (state.fastMode) {
+        state.fastMode = false;
+        renderFastModeUI();
+        saveState();
+      }
       state.backtestOpen = true;
       state.bt.mode = state.mode;
       renderBacktestControls();
@@ -5019,6 +5523,12 @@
   $("inpPresetName").addEventListener("keydown", function(e) {
     if (e.key === "Enter") $("btnConfirmSavePreset").click();
   });
+  $("inpRecArcVal").addEventListener("input", function() {
+    updateRecArcPreview();
+  });
+  $("inpRecArcVal").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") $("btnConfirmRecArc").click();
+  });
   $("inpBtHistory").addEventListener("input", function() {
     renderBacktestControls();
   });
@@ -5061,6 +5571,7 @@
   $("modalResetAll").addEventListener("click", function(e) { if (e.target === $("modalResetAll")) $("modalResetAll").classList.remove("open"); });
   $("modalEditRes").addEventListener("click", function(e) { if (e.target === $("modalEditRes")) $("modalEditRes").classList.remove("open"); });
   $("modalSavePreset").addEventListener("click", function(e) { if (e.target === $("modalSavePreset")) $("modalSavePreset").classList.remove("open"); });
+  $("modalRecordArc").addEventListener("click", function(e) { if (e.target === $("modalRecordArc")) $("modalRecordArc").classList.remove("open"); });
 
   // =========================================================
   // 11. INIT (RESTORE SAVED STATE & ARCHIVES AUTOMATICALLY)
