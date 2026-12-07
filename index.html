@@ -466,6 +466,36 @@
   }
   .btn-cyan { background: rgba(6,182,212,0.18); color: #67e8f9; border-color: rgba(6,182,212,0.5); }
 
+  
+  .split-site-inp {
+    width: 122px !important; padding: 4px 8px !important; font-size: 11.5px !important;
+    border-radius: 7px !important; background: #090e1a !important;
+    border-color: rgba(148,163,184,0.3) !important; color: #e2e8f0 !important;
+  }
+  .split-site-inp:focus { border-color: #06b6d4 !important; }
+  .split-part.hit-focus {
+    border-color: #22d3ee !important;
+    box-shadow: 0 0 0 2px rgba(34,211,238,0.35), 0 8px 24px rgba(6,182,212,0.22);
+    background: rgba(6,182,212,0.12) !important;
+  }
+  .loc-box {
+    margin-top: 6px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(6,182,212,0.11); border: 1px solid rgba(6,182,212,0.45);
+    color: #cffafe; font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .loc-box.warn {
+    background: rgba(245,158,11,0.12); border-color: var(--amber-border); color: #fde68a;
+  }
+  .loc-pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    background: #06b6d4; color: #083344; font-weight: 900; font-size: 12px;
+  }
+  .arc-part-pill {
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(6,182,212,0.2); color: #67e8f9; border: 1px solid rgba(6,182,212,0.5);
+  }
+
   .hidden { display: none !important; }
   .mt8 { margin-top: 8px; }
   .mt12 { margin-top: 12px; }
@@ -480,7 +510,7 @@
   <!-- TOP HEADER -->
   <div class="topbar">
     <div class="brand">
-      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.6</span></h1>
+      <h1>🎯 Generator Pola Dasar &amp; Rumus Inti Murni <span class="ver-pill">PRO v2.7</span></h1>
       <span class="tagline">Scan Presisi 10 Result &bull; Acak 4D &amp; 2D &bull; Pemisah Line Multi-Situs</span>
     </div>
     <div class="row">
@@ -1338,8 +1368,11 @@
       mode: "even", // "even" | "custom"
       evenSize: 1800,
       parts: [{ name: "Bagian 1", size: 1800 }],
-      copiedIdx: {}
+      siteNames: {},
+      copiedIdx: {},
+      highlightIdx: -1
     },
+    lastChecked4D: "",
     editResIdx: -1,
 
     valid4D: [],
@@ -1397,7 +1430,8 @@
       split4D: {
         mode: state.split4D.mode,
         evenSize: state.split4D.evenSize,
-        parts: state.split4D.parts.map(function(pt){ return { name: pt.name, size: pt.size }; })
+        parts: state.split4D.parts.map(function(pt){ return { name: pt.name, size: pt.size }; }),
+        siteNames: Object.assign({}, state.split4D.siteNames || {})
       },
 
       rumus2DOn: state.rumus2DOn,
@@ -1472,7 +1506,9 @@
           parts: Array.isArray(obj.split4D.parts) && obj.split4D.parts.length
             ? obj.split4D.parts.map(function(pt, i){ return { name: pt.name || ("Bagian " + (i+1)), size: Math.max(1, parseInt(pt.size, 10) || 1800) }; })
             : [{ name: "Bagian 1", size: 1800 }],
-          copiedIdx: {}
+          siteNames: (obj.split4D.siteNames && typeof obj.split4D.siteNames === "object") ? Object.assign({}, obj.split4D.siteNames) : {},
+          copiedIdx: {},
+          highlightIdx: -1
         };
       }
 
@@ -1911,6 +1947,106 @@
     return { slices: slices, used: cursor, remaining: Math.max(0, total - cursor), total: total };
   }
 
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function formatPartLabel(partNum, siteName) {
+    var sn = String(siteName || "").trim();
+    return "Bagian " + partNum + (sn ? " (" + escapeHtml(sn) + ")" : "");
+  }
+
+  function findSplitLocation(linesArr, splitCfg, target4D) {
+    if (!Array.isArray(linesArr) || !linesArr.length || !target4D) return null;
+    var pos = linesArr.indexOf(target4D);
+    if (pos === -1) return null;
+
+    var cfg = splitCfg || { mode: "even", evenSize: 1800, parts: [], siteNames: {} };
+    var total = linesArr.length;
+    var parts = (cfg.mode === "custom" && Array.isArray(cfg.parts) && cfg.parts.length)
+      ? cfg.parts
+      : buildEvenSplitParts(total, cfg.evenSize || 1800);
+    var sites = cfg.siteNames || {};
+
+    var cursor = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var req = Math.max(0, parseInt(parts[i].size, 10) || 0);
+      var start = cursor;
+      var end = Math.min(total, cursor + req);
+      if (pos >= start && pos < end) {
+        return {
+          found: true,
+          inPart: true,
+          globalIdx: pos,
+          partIdx: i,
+          partNum: i + 1,
+          siteName: sites[i] || "",
+          posInPart: pos - start,
+          partTotal: end - start,
+          totalLines: total
+        };
+      }
+      cursor = end;
+    }
+    return {
+      found: true,
+      inPart: false,
+      globalIdx: pos,
+      partIdx: -1,
+      partNum: -1,
+      siteName: "",
+      posInPart: -1,
+      partTotal: 0,
+      totalLines: total,
+      partsCount: parts.length
+    };
+  }
+
+  function renderCheck4DResult(q, showErrorIfInvalid) {
+    var box = $("resCheck4D");
+    if (!q) {
+      box.innerHTML = "";
+      state.lastChecked4D = "";
+      state.split4D.highlightIdx = -1;
+      return;
+    }
+    if (q.length !== 4) {
+      if (showErrorIfInvalid) box.innerHTML = "<span style='color:var(--amber);'>Masukkan tepat 4 digit angka.</span>";
+      return;
+    }
+    state.lastChecked4D = q;
+    var r = checkCandidate4D(ALL_4D[parseInt(q, 10)], buildCtx4D());
+    if (!r.ok) {
+      state.split4D.highlightIdx = -1;
+      box.innerHTML = "<span style='color:var(--red);font-weight:800;'>❌ " + q + " TERBUANG</span> &rarr; " + escapeHtml(r.reason);
+      return;
+    }
+
+    var loc = findSplitLocation(state.valid4D, state.split4D, q);
+    var orderTxt = state.order4D === "shuffle" ? "Mode Acak" : "Mode Urut";
+    if (loc && loc.inPart) {
+      state.split4D.highlightIdx = loc.partIdx;
+      var lbl = formatPartLabel(loc.partNum, loc.siteName);
+      box.innerHTML =
+        "<div style='color:var(--green);font-weight:800;'>✅ " + q + " LOLOS FILTER 4D!</div>" +
+        "<div class='loc-box'>" +
+          "<div>📍 Masuk di <span class='loc-pill'>" + lbl + "</span> &bull; Posisi ke-<b>" + fmtNum(loc.posInPart + 1) + "</b> dari " + fmtNum(loc.partTotal) + " line <span style='color:var(--muted);'>(Urutan total #" + fmtNum(loc.globalIdx + 1) + " &bull; " + orderTxt + ")</span></div>" +
+          "<button type='button' class='btn-xs btn-cyan' data-jumppart='" + loc.partIdx + "'>↓ Lihat " + lbl + "</button>" +
+        "</div>";
+    } else if (loc && !loc.inPart) {
+      state.split4D.highlightIdx = -1;
+      box.innerHTML =
+        "<div style='color:var(--green);font-weight:800;'>✅ " + q + " LOLOS FILTER 4D!</div>" +
+        "<div class='loc-box warn'>" +
+          "<div>⚠️ Urutan total <b>#" + fmtNum(loc.globalIdx + 1) + "</b> — <b>belum masuk Bagian 1–" + loc.partsCount + "</b> (ada di sisa belum terbagi). Klik <b>+ Masukkan Sisa</b> di pemisah bawah.</div>" +
+          "<button type='button' class='btn-xs btn-amber' data-jumppart='-1'>↓ Ke Pemisah Line</button>" +
+        "</div>";
+    } else {
+      state.split4D.highlightIdx = -1;
+      box.innerHTML = "<span style='color:var(--green);font-weight:800;'>✅ " + q + " LOLOS FILTER 4D!</span>";
+    }
+  }
+
   function renderSplitPreviewHtml(arr) {
     if (!arr.length) return "<span style='color:#64748b;'>(Kosong — tidak ada line di bagian ini)</span>";
     if (arr.length <= 50) return renderRawTokens(arr);
@@ -1956,17 +2092,23 @@
     }
 
     var orderBadge = state.order4D === "shuffle" ? "Acak" : "Urut";
+    var sitesMap = sp.siteNames || {};
     $("split4DList").innerHTML = info.slices.map(function(sl) {
       var isCopied = !!sp.copiedIdx[sl.idx];
+      var isHit = (sp.highlightIdx === sl.idx);
+      var siteVal = sitesMap[sl.idx] || "";
+      var partTitle = "Bagian " + (sl.idx + 1) + (siteVal ? " (" + escapeHtml(siteVal) + ")" : "");
       var count = sl.lines.length;
       var rangeTxt = count > 0 ? ("Line #" + fmtNum(sl.start + 1) + " – #" + fmtNum(sl.end)) : "Belum kebagian line";
       var overNote = (sl.reqSize > count && count > 0) ? (" <span style='color:#fcd34d;'>(otomatis ambil sisa " + fmtNum(count) + ")</span>") : "";
       var delBtn = info.slices.length > 1 ? "<button type='button' class='btn-xs btn-red' data-splitdel='" + sl.idx + "'>✕</button>" : "";
-      return "<div class='split-part" + (isCopied ? " copied" : "") + "'>" +
+      return "<div id='splitPart_" + sl.idx + "' class='split-part" + (isCopied ? " copied" : "") + (isHit ? " hit-focus" : "") + "'>" +
         "<div class='split-part-hdr'>" +
           "<div class='split-part-title'>" +
             "<span>📋 Bagian " + (sl.idx + 1) + "</span>" +
+            "<input type='text' class='split-site-inp' data-splitsite='" + sl.idx + "' value='" + escapeHtml(siteVal) + "' placeholder='Nama situs...' maxlength='20' />" +
             "<span class='split-range'>(" + rangeTxt + " &bull; " + orderBadge + ")</span>" +
+            (isHit && state.lastChecked4D ? "<span class='loc-pill'>📍 Ada " + state.lastChecked4D + "</span>" : "") +
             (isCopied ? "<span class='split-copied-badge'>✓ Sudah Disalin</span>" : "") +
           "</div>" +
           "<div class='row'>" +
@@ -1979,7 +2121,7 @@
         "<div style='font-size:11.5px;color:#94a3b8;'>Terisi: <b style='color:#6ee7b7;'>" + fmtNum(count) + " line</b>" + overNote + "</div>" +
         "<div class='split-preview'>" + renderSplitPreviewHtml(sl.lines) + "</div>" +
         "<div class='row'>" +
-          "<button type='button' class='btn-xs " + (isCopied ? "btn-green" : "btn-blue") + "' data-splitcopy='" + sl.idx + "'>📋 Salin Bagian " + (sl.idx + 1) + " (" + fmtNum(count) + " Line)</button>" +
+          "<button type='button' class='btn-xs " + (isCopied ? "btn-green" : "btn-blue") + "' data-splitcopy='" + sl.idx + "'>📋 Salin " + partTitle + " (" + fmtNum(count) + " Line)</button>" +
           "<button type='button' class='btn-xs btn-cyan' data-splitdl='" + sl.idx + "'>⬇️ Unduh .TXT Bagian " + (sl.idx + 1) + "</button>" +
         "</div>" +
       "</div>";
@@ -2049,6 +2191,9 @@
       });
       $("stats4DBox").innerHTML = html;
 
+      if (state.lastChecked4D && $("inpCheck4D").value.replace(/\D/g, "") === state.lastChecked4D) {
+        renderCheck4DResult(state.lastChecked4D, false);
+      }
       renderSplit4D();
       updateCustom4DSummary();
       updateBbfs4DPreview();
@@ -2274,9 +2419,18 @@
       var hitCur4 = q4 ? (state.valid4D.indexOf(q4) !== -1) : false;
       var hitCur2 = state.valid2D.indexOf(q2) !== -1;
       var pName = (state.pasaran || "AKTIF").toUpperCase();
+      var curPartTag = "";
+      if (q4 && hitCur4) {
+        var curLoc = findSplitLocation(state.valid4D, state.split4D, q4);
+        if (curLoc && curLoc.inPart) {
+          curPartTag = " <span class='arc-part-pill'>📍 " + formatPartLabel(curLoc.partNum, curLoc.siteName) + " (#" + fmtNum(curLoc.globalIdx + 1) + ")</span>";
+        } else if (curLoc) {
+          curPartTag = " <span class='arc-part-pill'>⚠️ Sisa belum terbagi (#" + fmtNum(curLoc.globalIdx + 1) + ")</span>";
+        }
+      }
       var badge = "";
-      if (q4 && hitCur4 && hitCur2) badge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>";
-      else if (q4 && hitCur4) badge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span> <span class='arc-badge miss'>2D Zonk</span>";
+      if (q4 && hitCur4 && hitCur2) badge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>" + curPartTag;
+      else if (q4 && hitCur4) badge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>" + curPartTag + " <span class='arc-badge miss'>2D Zonk</span>";
       else if (hitCur2) badge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2 + ")!</span>" + (q4 ? " <span class='arc-badge miss'>4D Zonk</span>" : "");
       else badge = "<span class='arc-badge miss'>❌ ZONK</span>";
       curBox.innerHTML = "<div style='padding:8px 10px;border-radius:9px;background:#0d1322;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;'>" +
@@ -2300,8 +2454,19 @@
         var q2a = q.length === 4 ? q.slice(2, 4) : q;
         var h4 = q4a ? hasLineInStr(arc.lines4D, q4a) : false;
         var h2 = hasLineInStr(arc.lines2D, q2a);
-        if (h4 && h2) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>"; }
-        else if (h4) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>"; }
+        var arcPartTag = "";
+        if (h4 && q4a) {
+          var arcArr = arc.lines4D ? arc.lines4D.split("*") : [];
+          var arcSplitCfg = (arc.snapshotState && arc.snapshotState.split4D) ? arc.snapshotState.split4D : { mode: "even", evenSize: 1800, parts: [], siteNames: {} };
+          var arcLoc = findSplitLocation(arcArr, arcSplitCfg, q4a);
+          if (arcLoc && arcLoc.inPart) {
+            arcPartTag = " <span class='arc-part-pill'>📍 " + formatPartLabel(arcLoc.partNum, arcLoc.siteName) + "</span>";
+          } else if (arcLoc) {
+            arcPartTag = " <span class='arc-part-pill'>⚠️ Di luar bagian</span>";
+          }
+        }
+        if (h4 && h2) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D &amp; 2D!</span>" + arcPartTag; }
+        else if (h4) { hitCls = " hit-4d"; hitBadge = "<span class='arc-badge ok4'>🎯 POIN 4D!</span>" + arcPartTag; }
         else if (h2) { hitCls = " hit-2d"; hitBadge = "<span class='arc-badge ok2'>🔥 POIN 2D (" + q2a + ")</span>"; }
         else { hitCls = " hit-miss"; hitBadge = "<span class='arc-badge miss'>❌ ZONK</span>"; }
       }
@@ -3398,7 +3563,8 @@
 
     state.order4D = "sort";
     state.shuffleSalt4D = 0;
-    state.split4D = { mode: "even", evenSize: 1800, parts: [{ name: "Bagian 1", size: 1800 }], copiedIdx: {} };
+    state.split4D = { mode: "even", evenSize: 1800, parts: [{ name: "Bagian 1", size: 1800 }], siteNames: {}, copiedIdx: {}, highlightIdx: -1 };
+    state.lastChecked4D = "";
 
     // Reset 2D core & custom
     state.rumus2DOn = true;
@@ -3505,6 +3671,7 @@
       state.split4D.mode = "even";
       state.split4D.evenSize = sz;
       state.split4D.copiedIdx = {};
+      if (state.lastChecked4D) renderCheck4DResult(state.lastChecked4D, false);
       renderSplit4D();
       saveState();
       showToast("Dibagi rata per " + fmtNum(sz) + " line!");
@@ -3516,6 +3683,7 @@
       state.split4D.evenSize = psz;
       state.split4D.copiedIdx = {};
       $("inpSplitEven").value = String(psz);
+      if (state.lastChecked4D) renderCheck4DResult(state.lastChecked4D, false);
       renderSplit4D();
       saveState();
       showToast("Dibagi rata per " + fmtNum(psz) + " line!");
@@ -3566,7 +3734,16 @@
       if (state.split4D.parts.length > 1) {
         state.split4D.mode = "custom";
         state.split4D.parts.splice(dIdx, 1);
+        var newSites = {};
+        var oldSites = state.split4D.siteNames || {};
+        Object.keys(oldSites).forEach(function(k) {
+          var ki = parseInt(k, 10);
+          if (ki < dIdx) newSites[ki] = oldSites[k];
+          else if (ki > dIdx) newSites[ki - 1] = oldSites[k];
+        });
+        state.split4D.siteNames = newSites;
         state.split4D.copiedIdx = {};
+        if (state.lastChecked4D) renderCheck4DResult(state.lastChecked4D, false);
         renderSplit4D();
         saveState();
       }
@@ -3963,11 +4140,16 @@
     }
     if (id === "btnCheck4D") {
       var q = $("inpCheck4D").value.replace(/\D/g, "");
-      if (q.length !== 4) { $("resCheck4D").innerHTML = "<span style='color:var(--amber);'>Masukkan tepat 4 digit angka.</span>"; return; }
-      var r = checkCandidate4D(ALL_4D[parseInt(q, 10)], buildCtx4D());
-      $("resCheck4D").innerHTML = r.ok
-        ? "<span style='color:var(--green);font-weight:800;'>✅ " + q + " LOLOS FILTER 4D!</span>"
-        : "<span style='color:var(--red);font-weight:800;'>❌ " + q + " TERBUANG</span> &rarr; " + r.reason;
+      renderCheck4DResult(q, true);
+      renderSplit4D();
+      return;
+    }
+    if (btn.hasAttribute("data-jumppart")) {
+      var jp = parseInt(btn.getAttribute("data-jumppart"), 10);
+      var targetEl = jp >= 0 ? $("splitPart_" + jp) : $("split4DCard");
+      if (targetEl && targetEl.scrollIntoView) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
       return;
     }
 
@@ -4079,6 +4261,7 @@
         state.split4D.parts[sIdx].size = val;
         // Update live summary & other parts without stealing focus from this input!
         var pos = el.selectionStart;
+        if (state.lastChecked4D) renderCheck4DResult(state.lastChecked4D, false);
         renderSplit4D();
         saveState();
         var refocused = document.querySelector("[data-splitsize='" + sIdx + "']");
@@ -4087,7 +4270,23 @@
           try { refocused.setSelectionRange(pos, pos); } catch (ex) {}
         }
       }
+      return;
     }
+    if (el && el.hasAttribute && el.hasAttribute("data-splitsite")) {
+      var stIdx = parseInt(el.getAttribute("data-splitsite"), 10);
+      if (!state.split4D.siteNames) state.split4D.siteNames = {};
+      state.split4D.siteNames[stIdx] = el.value;
+      if (state.lastChecked4D) renderCheck4DResult(state.lastChecked4D, false);
+      if (state.liveQuery) renderArchiveSection();
+      saveState();
+    }
+  });
+
+  $("inpCheck4D").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") $("btnCheck4D").click();
+  });
+  $("inpLiveDraw").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") $("btnCheckLive").click();
   });
 
   $("inpEditResVal").addEventListener("keydown", function(e) {
